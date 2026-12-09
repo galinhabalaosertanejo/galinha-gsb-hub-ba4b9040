@@ -110,15 +110,15 @@ export function FilterChips({
   label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="-mx-4 flex gap-2.5 overflow-x-auto px-4 py-2 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden">
+    <div role="group" aria-label={label} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden">
       {options.map((o) => (
         <button
           key={o.id}
           type="button"
           aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`min-h-10 shrink-0 whitespace-nowrap rounded-full px-[18px] text-sm font-semibold shadow-[0_8px_24px_-14px_rgba(0,0,0,0.4)] transition duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-            value === o.id ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground"
+          className={`min-h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            value === o.id ? "bg-primary-deep text-primary-foreground" : "border border-border bg-card hover:bg-muted"
           }`}
         >
           {o.label}
@@ -145,11 +145,11 @@ export function ProductCard({ p, category }: { p: ProductLike; category?: string
   const nome = plainText(p.title);
   const acao = href(esgotado ? `Olá! Gostaria de ser avisado quando houver reposição de: ${nome}` : `Olá! Gostaria de reservar: ${nome}`);
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-border bg-card transition duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[var(--shadow-card)]">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <Link to="/catalogo/$slug" params={{ slug: p.slug }} className="group relative block bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <span
-          className={`absolute left-2.5 top-2.5 z-10 rounded-full px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.06em] ${
-            esgotado ? "bg-foreground/70 text-background" : "bg-brand-green text-white"
+          className={`absolute left-3 top-3 z-10 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+            esgotado ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"
           }`}
         >
           {esgotado ? "Esgotado" : "Disponível"}
@@ -162,21 +162,21 @@ export function ProductCard({ p, category }: { p: ProductLike; category?: string
           className={`aspect-square w-full object-contain p-4 transition duration-500 group-hover:scale-[1.04] ${esgotado ? "opacity-70" : ""}`}
         />
       </Link>
-      <div className="flex flex-1 flex-col gap-1 px-4 pb-4 pt-3.5">
-        {category && <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-primary">{category}</p>}
-        <h3 className="font-display text-lg font-medium leading-snug">
+      <div className="flex flex-1 flex-col p-3 md:p-4">
+        {category && <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{category}</p>}
+        <h3 className="mt-0.5 font-display text-base leading-snug md:text-lg">
           <Link to="/catalogo/$slug" params={{ slug: p.slug }} className="hover:text-primary">
             {nome}
           </Link>
         </h3>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
-          {p.price ? <span className="font-display text-[19px] font-semibold tabular-nums">{formatBRL(p.price)}</span> : <span />}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
+          {p.price ? <span className="text-sm font-semibold tabular-nums md:text-base">{formatBRL(p.price)}</span> : <span />}
           <a
             href={acao}
             target="_blank"
             rel="noopener noreferrer"
             className={`inline-flex min-h-8 items-center rounded-full px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-              esgotado ? "bg-muted hover:brightness-95" : "bg-accent text-accent-foreground hover:brightness-105"
+              esgotado ? "border border-border hover:bg-muted" : "bg-accent text-accent-foreground hover:brightness-105"
             }`}
           >
             {esgotado ? "Avise-me" : "Reservar"}

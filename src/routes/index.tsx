@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { HeartHandshake, ShieldCheck, Truck } from "lucide-react";
 import { SiteLayout } from "@/components/site/site-layout";
 import { AdSlot } from "@/components/site/ad-slot";
 import { CicloCriacao } from "@/components/site/ciclo-criacao";
-import { CONTAINER, CtaBand, EYEBROW, FilterChips, ProductCard, SectionHeader, btn, textLink } from "@/components/site/page-kit";
+import { CONTAINER, CtaBand, EYEBROW, ProductCard, btn, textLink } from "@/components/site/page-kit";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { listPosts } from "@/lib/posts";
 import { listPublishedBlogSummaries } from "@/lib/blog";
@@ -15,8 +16,10 @@ import { GUIA_CHAPTERS, TEMA_CURTO, chapterForPost } from "@/lib/guia-map";
 import { sobreContent } from "@/content/sobre";
 
 // Home — visual novo (dez/2026), a partir do pacote "Site GSB BH Criatório"
-// trazido pelo usuário: topo verde com o galo, catálogo com filtros, selos,
-// bloco "Conheça quem cria", blog, "Do ovo à galinha adulta" e chamada final.
+// trazido pelo usuário: topo verde com o galo, bloco "Conheça quem cria",
+// "Do ovo à galinha adulta" e chamada final. O catálogo (cartões, filtros e
+// diferenciais) e o blog (com as capas reais dos posts) seguem o modelo
+// anterior, a pedido do usuário.
 // O pacote era estático e falava de outro criatório; aqui ficam só o layout e
 // o estilo. Todo o conteúdo continua vindo do banco e das páginas do próprio
 // site (produtos, posts, responsável da página Institucional, WhatsApp das
@@ -73,11 +76,13 @@ export const Route = createFileRoute("/")({
 /* Conteúdo fixo                                                       */
 /* ------------------------------------------------------------------ */
 
-const SELOS = [
-  { title: "Procedência conhecida", text: "Aves do plantel próprio, com seleção acompanhada ano a ano." },
-  { title: "Suporte ao criador", text: "Orientação sobre manejo, nutrição e saúde das aves." },
-  { title: "Entrega cuidadosa", text: "Embalagem apropriada para ovos e transporte cuidadoso de aves." },
+const DIFERENCIAIS = [
+  { icon: ShieldCheck, title: "Procedência conhecida", text: "Aves do plantel próprio, com seleção acompanhada ano a ano." },
+  { icon: HeartHandshake, title: "Suporte ao criador", text: "Orientação sobre manejo, nutrição e saúde das aves." },
+  { icon: Truck, title: "Entrega cuidadosa", text: "Embalagem apropriada para ovos e transporte cuidadoso de aves." },
 ];
+
+const eyebrow = "text-[11px] font-semibold uppercase tracking-[0.16em]";
 
 /** Atalhos de tema do blog → capítulo do Guia correspondente. */
 const TEMAS = [
@@ -107,7 +112,7 @@ function Home() {
   const [destaque, ...outros] = publicados.slice(0, 5);
   const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? "";
   const dataCurta = (iso: string) =>
-    hydrated ? new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "") : "";
+    hydrated ? new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "") : "";
   const temaDoPost = (slug: string) => TEMA_CURTO[chapterForPost(slug)?.num ?? 0] ?? "Blog";
 
   return (
@@ -155,46 +160,58 @@ function Home() {
 
       {/* ── Catálogo ─────────────────────────────────────────── */}
       {produtos.length > 0 && (
+        // Modelo do catálogo anterior ao visual de dez/2026, mantido a pedido do usuário.
         <section id="plantel" aria-labelledby="plantel-titulo" className={`${SECAO} scroll-mt-24`}>
-          <SectionHeader
-            id="plantel-titulo"
-            eyebrow="Catálogo"
-            title="Do nosso plantel"
-            intro="Consulte a disponibilidade pelo WhatsApp. Sem ninhada no momento? Peça para ser avisado da próxima."
-            action={
-              <Link to="/catalogo" className={textLink}>
-                Ver catálogo completo
-              </Link>
-            }
-          />
+          <p className={`${eyebrow} text-primary`}>Catálogo</p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-xl">
+              <h2 id="plantel-titulo" className="font-display text-3xl leading-tight md:text-4xl">
+                Disponíveis no plantel
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Itens esgotados continuam aqui: peça pelo WhatsApp para ser avisado quando houver reposição.
+              </p>
+            </div>
+            <Link to="/catalogo" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+              Ver catálogo completo
+            </Link>
+          </div>
 
           {categories.length > 1 && (
-            <div className="mt-5">
-              <FilterChips
-                label="Filtrar catálogo"
-                value={cat}
-                onChange={setCat}
-                options={[{ id: "ALL", label: "Todos" }, ...categories.map((c) => ({ id: c.id, label: c.label }))]}
-              />
+            <div role="group" aria-label="Filtrar por categoria" className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+              {[{ id: "ALL", label: "Todos" }, ...categories].map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={cat === c.id}
+                  onClick={() => setCat(c.id)}
+                  className={`min-h-9 shrink-0 rounded-full px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    cat === c.id ? "bg-primary-deep text-primary-foreground" : "border border-border bg-card hover:bg-muted"
+                  }`}
+                >
+                  {c.label}
+                </button>
+              ))}
             </div>
           )}
 
-          <ul className="mt-4 grid grid-cols-2 gap-3 md:gap-[18px] lg:grid-cols-4">
+          <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
             {visiveis.map((p) => (
               <li key={p.id}>
                 <ProductCard p={p} category={catLabel(p.category)} />
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[12.5px] text-muted-foreground">
-            Preços e disponibilidade são confirmados no atendimento pelo WhatsApp.
-          </p>
 
-          <ul className="mt-6 grid gap-4 md:grid-cols-3">
-            {SELOS.map((s) => (
-              <li key={s.title} className="rounded-[18px] bg-muted px-5 py-[18px]">
-                <h3 className="font-display text-[17px] font-medium">{s.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
+          {/* diferenciais */}
+          <ul className="mt-10 grid border-y border-border md:grid-cols-3">
+            {DIFERENCIAIS.map(({ icon: Icon, title, text }, i) => (
+              <li key={title} className={`flex gap-3 py-5 md:px-6 ${i > 0 ? "border-t border-border md:border-l md:border-t-0" : "md:pl-0"}`}>
+                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                <div>
+                  <h3 className="font-display text-base">{title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -256,74 +273,67 @@ function Home() {
 
       {/* ── Blog ─────────────────────────────────────────────── */}
       {destaque && (
+        // Seção do blog anterior ao visual de dez/2026 (capas reais dos posts,
+        // inclusive nas miniaturas da lista), mantida a pedido do usuário.
         <section aria-labelledby="blog-titulo" className={SECAO}>
-          <SectionHeader
-            id="blog-titulo"
-            eyebrow="Blog"
-            title="Artigos sobre a GSB"
-            intro={`Manejo, reprodução e saúde da Galinha Sertaneja Balão, escritos por ${AUTHOR.name}.`}
-            action={
-              <Link to="/blog" className={textLink}>
-                Todos os artigos
-              </Link>
-            }
-          />
+          <p className={`${eyebrow} text-primary`}>Blog</p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 id="blog-titulo" className="font-display text-3xl leading-tight md:text-4xl">
+                Artigos do criador
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">Manejo, reprodução e saúde, escritos por {AUTHOR.name}, criador da raça.</p>
+            </div>
+            <Link to="/blog" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+              Todos os artigos
+            </Link>
+          </div>
 
-          <div className="mt-6 grid gap-5 md:grid-cols-[1.2fr_1fr]">
-            <Link
-              to="/blog/$slug"
-              params={{ slug: destaque.slug }}
-              className="group grid grid-rows-[auto_1fr] overflow-hidden rounded-[20px] border border-border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <div className="aspect-[2/1] overflow-hidden bg-muted">
+          <div className="mt-8 grid gap-8 md:grid-cols-[1.25fr_1fr] md:gap-10">
+            <Link to="/blog/$slug" params={{ slug: destaque.slug }} className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <div className="aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
                 {destaque.coverImage && (
-                  <img src={destaque.coverImage} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
+                  <img src={destaque.coverImage} alt={plainText(destaque.title)} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
                 )}
               </div>
-              <div className="px-[22px] pb-[22px] pt-[18px]">
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
-                  {temaDoPost(destaque.slug)}
-                  {hydrated && <span className="font-semibold text-muted-foreground"> · {dataCurta(destaque.createdAt)}</span>}
-                </p>
-                <h3 className="mt-1.5 font-display text-[clamp(1.375rem,2.4vw,1.75rem)] font-medium leading-[1.2] group-hover:text-primary">
-                  {plainText(destaque.title)}
-                </h3>
-                {destaque.excerpt && <p className="mt-2 line-clamp-2 text-[14.5px] text-muted-foreground">{plainText(destaque.excerpt)}</p>}
-              </div>
+              <p className={`${eyebrow} mt-4 text-primary`}>
+                {temaDoPost(destaque.slug)}
+                {hydrated && <span className="ml-2 text-muted-foreground">{dataCurta(destaque.createdAt)}</span>}
+              </p>
+              <h3 className="mt-2 font-display text-2xl leading-snug group-hover:text-primary md:text-3xl">{plainText(destaque.title)}</h3>
+              {destaque.excerpt && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{plainText(destaque.excerpt)}</p>}
             </Link>
 
             <div>
-              <ul className="border-t border-border">
+              <ul className="divide-y divide-border">
                 {outros.map((p) => (
-                  <li key={p.id} className="border-b border-border">
-                    <Link
-                      to="/blog/$slug"
-                      params={{ slug: p.slug }}
-                      className="grid gap-[3px] px-1 py-[13px] font-display text-[16.5px] leading-[1.3] transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <small className="font-sans text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
-                        {temaDoPost(p.slug)}
-                        {hydrated && <span className="text-muted-foreground"> · {dataCurta(p.createdAt)}</span>}
-                      </small>
-                      {plainText(p.title)}
+                  <li key={p.id}>
+                    <Link to="/blog/$slug" params={{ slug: p.slug }} className="group flex gap-4 py-4 first:pt-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      {p.coverImage && <img src={p.coverImage} alt="" loading="lazy" decoding="async" className="aspect-video w-28 shrink-0 self-start rounded-xl bg-muted object-cover" />}
+                      <span className="min-w-0">
+                        <span className={`${eyebrow} block text-primary`}>
+                          {temaDoPost(p.slug)}
+                          {hydrated && <span className="ml-2 text-muted-foreground">{dataCurta(p.createdAt)}</span>}
+                        </span>
+                        <span className="mt-1 block font-display text-base leading-snug group-hover:text-primary">{plainText(p.title)}</span>
+                      </span>
                     </Link>
                   </li>
                 ))}
               </ul>
+              <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-5">
+                {TEMAS.map((t) => (
+                  <Link
+                    key={t.to}
+                    to={t.to as "/"}
+                    className="rounded-full bg-muted px-3 py-1.5 text-xs font-semibold transition hover:bg-primary/10 hover:text-primary"
+                  >
+                    {t.label}
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
-
-          <nav aria-label="Capítulos do Guia da GSB" className="mt-[18px] flex flex-wrap gap-2">
-            {TEMAS.map((t) => (
-              <Link
-                key={t.to}
-                to={t.to as "/"}
-                className="rounded-full bg-muted px-3.5 py-[7px] text-[13.5px] font-semibold transition hover:bg-primary/10 hover:text-primary"
-              >
-                {t.label}
-              </Link>
-            ))}
-          </nav>
         </section>
       )}
 
