@@ -39,25 +39,30 @@ export function CookieBanner() {
     setShow(false);
   };
 
+  // Cartão no canto inferior direito (visual de dez/2026).
   return (
-    <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-2xl bg-card p-4 text-card-foreground shadow-[var(--shadow-card)] ring-1 ring-border">
-      <div className="flex flex-wrap items-center gap-3 text-left">
-        <Cookie className="h-5 w-5 shrink-0 text-primary" />
-        <p className="min-w-[14rem] flex-1 text-xs text-muted-foreground md:text-sm">
-          Usamos cookies para melhorar sua experiência, lembrar preferências e medir a audiência
-          (Google Analytics) e exibir anúncios (inclusive do Google AdSense). Saiba mais em{" "}
-          <Link to="/cookies" className="font-semibold text-primary hover:underline">Aviso de Cookies</Link> e{" "}
-          <Link to="/privacidade" className="font-semibold text-primary hover:underline">Política de Privacidade</Link>.
-        </p>
-        <div className="flex gap-2">
-          <Link to="/cookies" className="rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted">Saiba mais</Link>
-          <button type="button" onClick={() => choose(false)} className="rounded-full border border-border px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted">
-            Recusar
-          </button>
-          <button type="button" onClick={() => choose(true)} className="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">
-            Aceitar
-          </button>
-        </div>
+    <div
+      role="dialog"
+      aria-label="Aviso de cookies"
+      className="fixed inset-x-4 bottom-4 z-50 ml-auto grid max-w-[560px] gap-3.5 rounded-[22px] bg-card p-[22px] text-left text-card-foreground shadow-[0_30px_80px_-20px_rgba(0,0,0,0.45)] ring-1 ring-border"
+    >
+      <h4 className="flex items-center gap-2 font-display text-[19px] font-semibold">
+        <Cookie className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+        Sua privacidade, do seu jeito
+      </h4>
+      <p className="text-sm text-muted-foreground">
+        Usamos cookies essenciais para o site funcionar e, com a sua permissão, cookies de métricas (Google Analytics)
+        e de publicidade (Google AdSense). Saiba mais no{" "}
+        <Link to="/cookies" className="font-semibold text-primary underline-offset-2 hover:underline">Aviso de Cookies</Link> e na{" "}
+        <Link to="/privacidade" className="font-semibold text-primary underline-offset-2 hover:underline">Política de Privacidade</Link>.
+      </p>
+      <div className="flex flex-wrap gap-2.5">
+        <button type="button" onClick={() => choose(true)} className="rounded-full bg-accent px-[18px] py-[11px] text-sm font-semibold text-accent-foreground shadow-[0_10px_30px_-12px_oklch(0.763_0.139_77/0.8)] transition hover:-translate-y-0.5">
+          Aceitar todos
+        </button>
+        <button type="button" onClick={() => choose(false)} className="rounded-full bg-muted px-[18px] py-[11px] text-sm font-semibold text-foreground transition hover:brightness-95">
+          Só essenciais
+        </button>
       </div>
     </div>
   );

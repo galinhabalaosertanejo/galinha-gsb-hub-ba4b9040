@@ -66,40 +66,44 @@
   --color-brand-green-foreground: var(--brand-green-foreground);
   --color-accent-warm: var(--accent-warm);
   --color-accent-warm-foreground: var(--accent-warm-foreground);
+  --color-footer: var(--footer);
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
 }
 
 :root {
-  /* Galinha GSB — paleta da referência (out/2026): verde-mata #173D28,
-     mostarda #E3A53A e creme #F1F2EA */
+  /* Galinha GSB — visual novo (dez/2026, pacote "Site GSB BH Criatório"):
+     verde-mata, mostarda e fundo creme quente (#F7F0E1), cartões papel
+     (#FFFAF0) e texto tinta (#1D1A14). */
   --radius: 1.25rem;
-  --background: oklch(0.958 0.011 112.4);
-  --foreground: oklch(0.24 0.045 157);
-  --card: oklch(0.99 0.006 110);
-  --card-foreground: oklch(0.24 0.045 157);
-  --popover: oklch(0.99 0.006 110);
-  --popover-foreground: oklch(0.24 0.045 157);
-  --primary: oklch(0.4 0.065 156);
+  --background: oklch(0.957 0.021 85.9);
+  --foreground: oklch(0.219 0.012 84.5);
+  --card: oklch(0.986 0.014 84.6);
+  --card-foreground: oklch(0.219 0.012 84.5);
+  --popover: oklch(0.986 0.014 84.6);
+  --popover-foreground: oklch(0.219 0.012 84.5);
+  --primary: oklch(0.419 0.086 153.5);
   --primary-foreground: oklch(0.953 0.015 119.1);
   --primary-glow: oklch(0.56 0.08 142);
   --primary-deep: oklch(0.326 0.058 156.8);
   /* Verde fixo da marca: NÃO muda entre claro/escuro (Hero e Header) */
   --brand-green: oklch(0.326 0.058 156.8);
   --brand-green-foreground: oklch(0.953 0.015 119.1);
-  --secondary: oklch(0.93 0.02 105);
+  --secondary: oklch(0.921 0.034 86.3);
   --secondary-foreground: oklch(0.32 0.055 156);
-  --muted: oklch(0.935 0.014 110);
-  --muted-foreground: oklch(0.45 0.03 150);
+  --muted: oklch(0.921 0.034 86.3);
+  --muted-foreground: oklch(0.386 0.022 81.2);
   --accent: oklch(0.763 0.139 77);
   --accent-foreground: oklch(0.24 0.045 157);
   --accent-warm: oklch(0.79 0.13 79);
   --accent-warm-foreground: oklch(0.24 0.045 157);
   --destructive: oklch(0.55 0.2 27);
   --destructive-foreground: oklch(0.98 0.01 110);
-  --border: oklch(0.885 0.018 110);
-  --input: oklch(0.9 0.016 110);
-  --ring: oklch(0.4 0.065 156);
+  --border: oklch(0.219 0.012 84.5 / 12%);
+  --input: oklch(0.219 0.012 84.5 / 18%);
+  --ring: oklch(0.419 0.086 153.5);
+  /* Rodapé: verde mais fechado que o do cabeçalho (#0E2418) */
+  --footer: oklch(0.238 0.037 158.1);
   --gradient-hero: linear-gradient(135deg, oklch(0.37 0.06 154), oklch(0.326 0.058 156.8));
   --gradient-warm: linear-gradient(135deg, oklch(0.763 0.139 77), oklch(0.816 0.125 81.2));
   --shadow-soft: 0 4px 20px -6px oklch(0.24 0.05 157 / 0.18);
@@ -122,29 +126,30 @@
 }
 
 .dark {
-  --background: oklch(0.2 0.03 157);
-  --foreground: oklch(0.94 0.015 115);
-  --card: oklch(0.245 0.035 157);
-  --card-foreground: oklch(0.94 0.015 115);
-  --popover: oklch(0.245 0.035 157);
-  --popover-foreground: oklch(0.94 0.015 115);
+  --background: oklch(0.187 0.014 149.8);
+  --foreground: oklch(0.938 0.021 85.9);
+  --card: oklch(0.235 0.021 150.6);
+  --card-foreground: oklch(0.938 0.021 85.9);
+  --popover: oklch(0.235 0.021 150.6);
+  --popover-foreground: oklch(0.938 0.021 85.9);
+  --footer: oklch(0.2 0.035 158);
   /* 0.6: legível como link no fundo escuro e com texto claro em botão */
   --primary: oklch(0.6 0.09 150);
   --primary-foreground: oklch(0.97 0.012 119);
   --primary-glow: oklch(0.56 0.08 142);
   --primary-deep: oklch(0.28 0.05 157);
-  --secondary: oklch(0.28 0.035 157);
-  --secondary-foreground: oklch(0.94 0.015 115);
-  --muted: oklch(0.27 0.03 157);
-  --muted-foreground: oklch(0.74 0.03 140);
+  --secondary: oklch(0.292 0.029 148.7);
+  --secondary-foreground: oklch(0.938 0.021 85.9);
+  --muted: oklch(0.292 0.029 148.7);
+  --muted-foreground: oklch(0.829 0.028 85.7);
   --accent: oklch(0.763 0.139 77);
   --accent-foreground: oklch(0.22 0.04 157);
   --accent-warm: oklch(0.8 0.13 80);
   --accent-warm-foreground: oklch(0.22 0.04 157);
   --destructive: oklch(0.62 0.2 27);
   --destructive-foreground: oklch(0.98 0.01 110);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
+  --border: oklch(0.938 0.021 85.9 / 13%);
+  --input: oklch(0.938 0.021 85.9 / 18%);
   --ring: oklch(0.6 0.09 150);
   --shadow-soft: 0 4px 20px -6px oklch(0 0 0 / 0.5);
   --shadow-card: 0 10px 30px -12px oklch(0 0 0 / 0.6);
@@ -249,8 +254,8 @@ html .prose {
 /* Botão flutuante do WhatsApp sobe enquanto o aviso de cookies está aberto
    (o aviso ocupa a largura toda em telas estreitas). */
 @media (max-width: 639px) {
-  html[data-cookie="aberto"] .zap-flutuante { bottom: 230px; }
+  html[data-cookie="aberto"] .zap-flutuante { bottom: 250px; }
 }
-@media (min-width: 640px) and (max-width: 959px) {
-  html[data-cookie="aberto"] .zap-flutuante { bottom: 130px; }
+@media (min-width: 640px) {
+  html[data-cookie="aberto"] .zap-flutuante { bottom: 220px; }
 }

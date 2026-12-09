@@ -2,16 +2,19 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { whatsappHref } from "@/lib/mock-store";
 import { useSettingsQuery, EMPTY_SETTINGS } from "@/lib/hooks/use-settings";
-import { Instagram, Mail, MapPin, MessageCircle, Youtube } from "lucide-react";
 import { CookieBanner } from "@/components/site/cookie-banner";
 
-const linkCls = "opacity-90 hover:opacity-100 hover:underline underline-offset-4";
+// Rodapé do visual novo (dez/2026): verde bem fechado, marca à esquerda e três
+// colunas — Site, Legal e Contato — com títulos em mostarda. A linha de baixo
+// traz o aviso de afiliados/cookies de terceiros exigido pelo AdSense.
 
-function FooterColuna({ titulo, children }: { titulo: string; children: ReactNode }) {
+const linkCls = "transition-colors hover:text-white";
+
+function Coluna({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <div>
-      <h4 className="mb-3 text-sm font-semibold uppercase tracking-wider text-accent-warm">{titulo}</h4>
-      <ul className="space-y-2 text-sm">{children}</ul>
+      <h4 className="mb-3.5 font-sans text-[12.5px] font-semibold uppercase tracking-[0.14em] text-accent-warm">{titulo}</h4>
+      <ul className="grid gap-[9px]">{children}</ul>
     </div>
   );
 }
@@ -19,63 +22,82 @@ function FooterColuna({ titulo, children }: { titulo: string; children: ReactNod
 export function SiteFooter() {
   const { data: settings } = useSettingsQuery();
   const s = settings ?? EMPTY_SETTINGS;
+  const instagram = s.instagram?.replace(/^@/, "");
   return (
-    <footer className="mt-24 bg-primary-deep text-primary-foreground">
+    <footer className="mt-12 bg-footer pb-8 pt-16 text-[14.5px] text-[oklch(0.95_0.02_86/0.75)] md:pt-[70px]">
       <CookieBanner />
-      {/* Rodapé dividido nas mesmas três áreas da faixa do topo (BarraSecoes):
-          institucional, blog e Guia, LGPD e legal — mais o contato. */}
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 md:px-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
-        <div>
-          <div className="flex items-center gap-2">
-            <img src="/logo.png" alt="Galinha GSB" className="h-12 w-12 object-contain drop-shadow" />
-            <div className="leading-tight">
-              <div className="font-display text-lg font-semibold">Galinha GSB</div>
-              <div className="text-xs opacity-70">Sertanejo Balão</div>
-            </div>
+      <div className="mx-auto w-[min(1200px,100%-32px)] sm:w-[min(1200px,100%-40px)]">
+        <div className="grid gap-[34px] sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div>
+            <Link to="/" className="flex items-center gap-3">
+              <img src="/logo.png" alt="" width={48} height={48} loading="lazy" className="h-12 w-12 object-contain" />
+              <span className="leading-none">
+                <b className="block font-display text-[21px] font-semibold text-white">Galinha GSB</b>
+                <small className="mt-1 block text-[11.5px] uppercase tracking-[0.12em] opacity-75">Sertanejo Balão</small>
+              </span>
+            </Link>
+            <p className="mt-4 max-w-[36ch]">
+              Portal especializado na Galinha Sertaneja Balão: conteúdos sobre criação e manejo, além de ovos férteis,
+              pintinhos, galinhas e reprodutores GSB.
+            </p>
           </div>
-          <p className="mt-4 text-sm opacity-80">
-            Portal Galinha GSB, especializado na Galinha Sertaneja Balão. Encontre notícias, conteúdos sobre criação e manejo, além de ovos férteis, pintinhos, galinhas e reprodutores GSB.
-          </p>
+          <Coluna titulo="Site">
+            <li><Link to="/" className={linkCls}>Início</Link></li>
+            <li><Link to="/sobre" className={linkCls}>Institucional</Link></li>
+            <li><Link to="/blog" className={linkCls}>Blog</Link></li>
+            <li><Link to="/guia" className={linkCls}>Guia da GSB</Link></li>
+            <li><Link to="/catalogo" className={linkCls}>Loja</Link></li>
+            <li><Link to="/autor/leonardo-reis" className={linkCls}>Autor: Leonardo Reis</Link></li>
+          </Coluna>
+          <Coluna titulo="Legal">
+            <li><Link to="/privacidade" className={linkCls}>Privacidade e LGPD</Link></li>
+            <li><Link to="/termos" className={linkCls}>Termos de uso</Link></li>
+            <li><Link to="/cookies" className={linkCls}>Cookies</Link></li>
+            <li><Link to="/politica-editorial" className={linkCls}>Política editorial</Link></li>
+            <li><Link to="/publicidade" className={linkCls}>Anúncios e Google AdSense</Link></li>
+            <li><Link to="/afiliados" className={linkCls}>Links afiliados</Link></li>
+          </Coluna>
+          <Coluna titulo="Contato">
+            {s.whatsapp && (
+              <li>
+                <a href={whatsappHref(s)} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                  WhatsApp {s.whatsapp}
+                </a>
+              </li>
+            )}
+            {(instagram || s.youtube) && (
+              <li>
+                {instagram && (
+                  <a href={`https://instagram.com/${instagram}`} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                    Instagram
+                  </a>
+                )}
+                {instagram && s.youtube && " · "}
+                {s.youtube && (
+                  <a href={s.youtube} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                    YouTube
+                  </a>
+                )}
+              </li>
+            )}
+            {s.email && (
+              <li>
+                <a href={`mailto:${s.email}`} className={`break-all ${linkCls}`}>{s.email}</a>
+              </li>
+            )}
+            {s.address && <li>{s.address}</li>}
+            <li><Link to="/contato" className={linkCls}>Página de contato</Link></li>
+          </Coluna>
         </div>
-        <FooterColuna titulo="Institucional">
-          <li><Link to="/" className={linkCls}>Início</Link></li>
-          <li><Link to="/sobre" className={linkCls}>Quem somos e a raça</Link></li>
-          <li><Link to="/catalogo" className={linkCls}>Catálogo</Link></li>
-          <li><Link to="/contato" className={linkCls}>Contato</Link></li>
-        </FooterColuna>
-        <FooterColuna titulo="Blog e Guia">
-          <li><Link to="/blog" className={linkCls}>Todos os artigos</Link></li>
-          <li><Link to="/guia" className={linkCls}>Guia da GSB</Link></li>
-          <li><Link to="/guia/origem" className={linkCls}>Origem da raça</Link></li>
-          <li><Link to="/guia/reproducao" className={linkCls}>Reprodução</Link></li>
-          <li><Link to="/autor/leonardo-reis" className={linkCls}>Autor: Leonardo Reis</Link></li>
-        </FooterColuna>
-        <FooterColuna titulo="LGPD e legal">
-          <li><Link to="/privacidade" className={linkCls}>Política de Privacidade (LGPD)</Link></li>
-          <li><Link to="/termos" className={linkCls}>Termos de Uso</Link></li>
-          <li><Link to="/cookies" className={linkCls}>Aviso de Cookies</Link></li>
-          <li><Link to="/politica-editorial" className={linkCls}>Política Editorial</Link></li>
-          <li><Link to="/publicidade" className={linkCls}>Anúncios e Google AdSense</Link></li>
-          <li><Link to="/afiliados" className={linkCls}>Links afiliados</Link></li>
-        </FooterColuna>
-        <FooterColuna titulo="Contato">
-          <li><a href={whatsappHref(s)} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-2 ${linkCls}`}><MessageCircle className="h-4 w-4" /> {s.whatsapp}</a></li>
-          {s.instagram && <li><a href={`https://instagram.com/${s.instagram.replace(/^@/, "")}`} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-2 ${linkCls}`}><Instagram className="h-4 w-4" /> {s.instagram}</a></li>}
-          {s.youtube && <li><a href={s.youtube} target="_blank" rel="noopener noreferrer" className={`flex items-center gap-2 ${linkCls}`}><Youtube className="h-4 w-4" /> YouTube</a></li>}
-          {s.address && <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" /><span>{s.address}</span></li>}
-          {s.email && <li><a href={`mailto:${s.email}`} className={`flex items-center gap-2 break-all ${linkCls}`}><Mail className="h-4 w-4 shrink-0" /> {s.email}</a></li>}
-        </FooterColuna>
-      </div>
-      <div className="border-t border-primary-foreground/10">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-[11px] leading-relaxed opacity-60 md:px-8">
-          Este site pode conter links de afiliados, podendo gerar comissão em caso de compra.
-          Fornecedores terceirizados, incluindo o Google, utilizam cookies para veicular anúncios
-          com base em visitas anteriores do usuário a este e/ou a outros sites.
-        </p>
-      </div>
-      <div className="border-t border-primary-foreground/10">
-        <div className="mx-auto max-w-7xl px-4 py-6 text-xs opacity-70 md:px-8">
-          <span>© {new Date().getFullYear()} Galinha GSB — Todos os direitos reservados.</span>
+
+        <div className="mt-[50px] flex flex-wrap justify-between gap-x-[30px] gap-y-3 border-t border-white/10 pt-[22px] text-[13px] sm:pr-[76px]">
+          <span>© {new Date().getFullYear()} Galinha GSB · Todos os direitos reservados</span>
+          <span>Aves domésticas (Gallus gallus domesticus). Não comercializamos fauna silvestre.</span>
+          <p className="w-full text-[11.5px] leading-relaxed opacity-70">
+            Este site pode conter links de afiliados, podendo gerar comissão em caso de compra. Fornecedores
+            terceirizados, incluindo o Google, utilizam cookies para veicular anúncios com base em visitas anteriores do
+            usuário a este e/ou a outros sites.
+          </p>
         </div>
       </div>
     </footer>

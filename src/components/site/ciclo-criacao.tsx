@@ -40,31 +40,31 @@ const CICLO = [
 export function CicloCriacao({ className = "", id }: { className?: string; id?: string }) {
   return (
     <section id={id} aria-labelledby="ciclo-titulo" className={className}>
-      <div className="max-w-2xl">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">Guia da GSB</p>
-        <h2 id="ciclo-titulo" className="mt-2 font-display text-3xl leading-tight md:text-4xl">
+      <div className="max-w-[62ch]">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Guia da GSB</p>
+        <h2 id="ciclo-titulo" className="mt-1.5 font-display text-[clamp(1.875rem,3.6vw,2.375rem)] font-medium leading-[1.08]">
           Do ovo à galinha adulta
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-[15.5px] text-muted-foreground">
           O que muda em cada fase da criação. Cada etapa abre o capítulo do Guia da GSB sobre o assunto.
         </p>
       </div>
-      <ol className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
+      <ol className="mt-[26px] grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {CICLO.map((etapa, i) => (
-          <li key={etapa.to} className="relative border-t-2 border-primary/25 pt-5">
-            <span
-              aria-hidden="true"
-              className="absolute -top-[13px] left-0 grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
-            >
-              {i + 1}
-            </span>
-            <h3 className="font-display text-lg md:text-xl">
-              <Link to={etapa.to as "/"} className="hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                {etapa.title}
-              </Link>
-            </h3>
-            <p className="mt-2 inline-block rounded-md bg-accent-warm/35 px-2 py-0.5 text-sm font-semibold text-foreground">{etapa.fact}</p>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{etapa.text}</p>
+          <li key={etapa.to}>
+            <Link to={etapa.to as "/"} className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <span
+                aria-hidden="true"
+                className="mb-2.5 grid h-7 w-7 place-items-center rounded-full bg-brand-green text-[13px] font-bold text-white"
+              >
+                {i + 1}
+              </span>
+              <h3 className="font-display text-[19px] font-medium group-hover:text-primary">{etapa.title}</h3>
+              <small className="my-1.5 inline-block rounded-[10px] bg-muted px-2.5 py-[3px] text-xs font-bold text-brand-green dark:text-accent-warm">
+                {etapa.fact}
+              </small>
+              <p className="text-[13.5px] leading-relaxed text-muted-foreground">{etapa.text}</p>
+            </Link>
           </li>
         ))}
       </ol>
