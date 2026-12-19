@@ -99,6 +99,7 @@ function Loja() {
         preco: p.price ?? 0,
         foto: p.images[0],
         unidade: ave?.unidade ?? "unidade",
+        frete: !!ave?.freteIncluso,
         texto: ave?.texto ?? truncate(plainText(p.description), 140),
         obs: ave?.obs,
         esgotado: p.status === "SOLD" || p.inStock === false,
@@ -141,6 +142,7 @@ function Loja() {
                     <small>{p.categoria}</small>
                     <h2>{p.nome}</h2>
                     <p className="lj-preco">{p.preco ? reais(p.preco) : "Sob consulta"} <span>por {p.unidade}</span></p>
+                    {p.frete && <p className="lj-frete">Frete incluso</p>}
                     <p className="lj-texto">{p.texto}</p>
                   </div>
                   <div className="lj-acao">
@@ -181,7 +183,7 @@ function Loja() {
                 {disponiveis.map((p) => (
                   <li key={p.id} className={pedido[p.id] ? "on" : undefined}>
                     <img src={p.foto} alt="" width={56} height={56} loading="lazy" />
-                    <span><b>{p.nome}</b><small>{p.preco ? `${reais(p.preco)} por ${p.unidade}` : "Sob consulta"}</small></span>
+                    <span><b>{p.nome}</b><small>{p.preco ? `${reais(p.preco)} por ${p.unidade}${p.frete ? ", frete incluso" : ""}` : "Sob consulta"}</small></span>
                     <Quantidade nome={`${p.nome} no pedido`} valor={pedido[p.id] ?? 0} min={0} mudar={(v) => setPedido({ ...pedido, [p.id]: v })} />
                   </li>
                 ))}

@@ -108,7 +108,7 @@ function Home() {
                   <small>{categories.find((c) => c.id === p.category)?.label}</small>
                   <h3>{plainText(p.title)}</h3>
                   <div className="linha">
-                    <b>{p.price ? formatBRL(p.price) : "Sob consulta"}</b>
+                    <b>{p.price ? formatBRL(p.price) : "Sob consulta"}{PLANTEL[p.slug]?.freteIncluso && <span className="lj-frete">Frete incluso</span>}</b>
                     <Link to="/catalogo">Reservar</Link>
                   </div>
                 </div>

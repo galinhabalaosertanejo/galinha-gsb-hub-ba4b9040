@@ -89,6 +89,8 @@ type ItemPlantel = {
   antiga: string; 
   foto: string;
   unidade: string;
+  /** O preço do painel já inclui o envio. */
+  freteIncluso?: boolean;
   texto: string;
   obs: string;
 };
@@ -103,6 +105,7 @@ export const PLANTEL: Record<string, ItemPlantel> = {
     antiga: "1787062197909-ovos_gsb",
     foto: "/criatorio/h-ovos.jpg",
     unidade: "dúzia",
+    freteIncluso: true,
     texto: "Dúzia de ovos férteis do plantel do GSB BH, em embalagem para transporte.",
     obs: "Produto biológico: a taxa de eclosão varia com transporte, armazenamento, temperatura, umidade e manejo da chocadeira.",
   },

@@ -15,7 +15,7 @@ import { authClient } from "@/lib/auth-client";
 import { CONTAINER, CtaBand, EYEBROW, ProductCard, SectionHeader, btn, textLink } from "@/components/site/page-kit";
 import { SITE_URL, absUrl, plainText, truncate } from "@/lib/seo";
 import { formatBRL, plainTextToHtml } from "@/lib/format";
-import { CRIATORIO, ehFotoDoPlantel } from "@/lib/criatorio";
+import { CRIATORIO, PLANTEL, ehFotoDoPlantel } from "@/lib/criatorio";
 
 export const Route = createFileRoute("/catalogo/$slug")({
   loader: async ({ params }) => {
@@ -177,6 +177,7 @@ function PostDetail() {
               {post.price ? (
                 <p className={`mt-5 font-display text-3xl tabular-nums md:text-4xl ${esgotado ? "text-primary-foreground/60 line-through" : "text-accent-warm"}`}>
                   {formatBRL(post.price)}
+                  {PLANTEL[post.slug]?.freteIncluso && <span className="ml-3 align-middle font-sans text-base font-semibold text-primary-foreground">frete incluso</span>}
                 </p>
               ) : null}
               <p className="mt-4 max-w-md text-sm leading-relaxed text-primary-foreground/80">

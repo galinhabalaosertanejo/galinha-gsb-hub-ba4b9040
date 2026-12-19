@@ -27,6 +27,8 @@
 :where(.gsbbh) .lj-info h2 { font-size: 23px; }
 :where(.gsbbh) .lj-preco { font-family: var(--serif); font-size: 32px; font-weight: 600; line-height: 1.2; color: var(--destaque); }
 :where(.gsbbh) .lj-preco span { font: 500 14px var(--sans); color: var(--tinta-3); }
+:where(.gsbbh) .lj-frete { justify-self: start; padding: 3px 11px; border-radius: 99px; background: rgba(226, 179, 58, 0.28); font: 600 13.5px/1.5 var(--sans); color: var(--tinta); }
+:where(.gsbbh) .ini-catalogo .lj-frete { display: block; width: fit-content; margin-top: 2px; padding: 1px 9px; font-size: 12px; }
 :where(.gsbbh) .lj-texto { font-size: 14.5px; line-height: 1.5; color: var(--tinta-2); }
 
 :where(.gsbbh) .lj-acao { padding: 16px 20px 20px; display: grid; gap: 12px; }
