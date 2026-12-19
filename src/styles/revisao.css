@@ -1,0 +1,60 @@
+/* Revisão geral: leitura e uso no celular. */
+
+/* Início: cartão com compra direta */
+:where(.gsbbh) .ini-catalogo a.foto { display: block; }
+:where(.gsbbh) .ini-catalogo h3 a { color: inherit; text-decoration: none; }
+:where(.gsbbh) .ini-catalogo .txt { grid-template-rows: auto auto 1fr auto; padding: 16px 18px 18px; }
+:where(.gsbbh) .ini-catalogo small { font-size: 12px; letter-spacing: 0.06em; }
+:where(.gsbbh) .ini-catalogo h3 { font-size: 20px; }
+:where(.gsbbh) .ic-preco { margin-top: 2px; }
+:where(.gsbbh) .ic-preco b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font: 600 22px/1.3 var(--serif); }
+:where(.gsbbh) .ini-catalogo .ic-preco .lj-frete { margin: 0; font-size: 12.5px; }
+:where(.gsbbh) .ic-comprar { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; margin-top: 12px; border-radius: 99px; background: #12813f; color: #fff; font-size: 15.5px; font-weight: 600; text-decoration: none; transition: background 0.3s; }
+:where(.gsbbh) .ic-comprar:hover { background: #0e6a33; }
+:where(.gsbbh) .ic-comprar svg { width: 19px; height: 19px; }
+
+/* Blog: filtros fora da faixa verde */
+:where(.gsbbh) .filtros:not(.plantel-filtros) { margin: 32px 0 32px; }
+:where(.gsbbh) .posts .cat { white-space: nowrap; }
+@media (min-width: 1200px) {
+  :where(.gsbbh) .filtros:not(.plantel-filtros) { flex-wrap: nowrap; gap: 7px; }
+  :where(.gsbbh) .filtros:not(.plantel-filtros) .chip { padding: 10px 14px; white-space: nowrap; }
+  :where(.gsbbh) .filtros .busca { flex: 1 1 0; min-width: 0; margin-left: 8px; }
+  :where(.gsbbh) .filtros .busca input { width: 100%; min-width: 0; }
+}
+
+@media (max-width: 600px) {
+  /* Filtros em uma linha que desliza com o dedo */
+  :where(.gsbbh) .filtros { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 4px 16px 14px; }
+  :where(.gsbbh) .filtros:not(.plantel-filtros) { margin: 20px -16px 14px; }
+  :where(.gsbbh) .filtros .chip { flex: none; min-height: 44px; box-shadow: none; border: 1px solid var(--linha); }
+  :where(.gsbbh) .filtros .busca { order: -1; flex: none; width: 190px; box-shadow: none; border: 1px solid var(--linha); }
+
+  /* Blog: lista com miniatura */
+  :where(.gsbbh) .posts { gap: 12px; }
+  :where(.gsbbh) .post { grid-template: auto / 112px minmax(0, 1fr); border-radius: 20px; padding: 10px; gap: 14px; }
+  :where(.gsbbh) .post .foto { aspect-ratio: auto; min-height: 112px; border-radius: 13px; position: relative; }
+  :where(.gsbbh) .post .foto img { position: absolute; inset: 0; object-position: 50% 35%; }
+  :where(.gsbbh) .post .txt { padding: 4px 4px 4px 0; gap: 6px; align-content: center; }
+  :where(.gsbbh) .post h3 { font-size: 17px; line-height: 1.28; }
+  :where(.gsbbh) .post p, :where(.gsbbh) .post .meta .cat + span { display: none; }
+  :where(.gsbbh) .guia { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  :where(.gsbbh) .guia a { padding: 18px 16px; }
+  :where(.gsbbh) .guia b { font-size: 18px; }
+
+  /* Institucional: trajetória, aves e origens deslizam para o lado */
+  :where(.gsbbh) .marcos, :where(.gsbbh) .aves, :where(.gsbbh) .origens, :where(.gsbbh) .balanca-prova {
+    display: flex; gap: 12px; margin-inline: -16px; padding: 4px 16px 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 16px; scrollbar-width: none;
+  }
+  :where(.gsbbh) .marcos > *, :where(.gsbbh) .aves > *, :where(.gsbbh) .origens > *, :where(.gsbbh) .balanca-prova > * { flex: 0 0 78%; scroll-snap-align: start; }
+
+  /* Aviso de cookies mais baixo */
+  :where(.gsbbh) .cookies { padding: 16px; gap: 8px; }
+  :where(.gsbbh) .cookies h4 { font-size: 17px; }
+  :where(.gsbbh) .cookies p { font-size: 13.5px; line-height: 1.45; }
+  :where(.gsbbh) .cookies .linha { flex-wrap: nowrap; gap: 6px; }
+  :where(.gsbbh) .cookies .linha .btn { flex: 1 1 auto; justify-content: center; padding: 11px 8px; font-size: 13.5px; white-space: nowrap; }
+}
+
+/* Índice do artigo: o título não para atrás do cabeçalho fixo */
+.blog-content h2[id] { scroll-margin-top: 96px; }

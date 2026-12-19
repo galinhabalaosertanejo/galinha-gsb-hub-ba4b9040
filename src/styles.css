@@ -6,6 +6,7 @@
 @import "./styles/criatorio-ajustes.css";
 @import "./styles/loja.css";
 @import "./styles/inicio.css";
+@import "./styles/revisao.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));

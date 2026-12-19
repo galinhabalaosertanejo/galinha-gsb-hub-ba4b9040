@@ -57,3 +57,14 @@ export function stripHeadingEmojis(html: string | null | undefined): string {
     return `<${tag}${attrs}>${clean}</${tag}>`;
   });
 }
+
+/** Põe id nos h2 e devolve a lista para o "Neste artigo". O 1º h2 repete o título do artigo e fica fora. */
+export function comIndice(html: string): { html: string; itens: { id: string; texto: string }[] } {
+  const itens: { id: string; texto: string }[] = [];
+  const novo = html.replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/gi, (_, attrs: string, dentro: string) => {
+    const id = `parte-${itens.length + 1}`;
+    itens.push({ id, texto: plainText(dentro) });
+    return `<h2${attrs.replace(/\sid="[^"]*"/i, "")} id="${id}">${dentro}</h2>`;
+  });
+  return { html: novo, itens: itens.slice(1).filter((i) => i.texto) };
+}

@@ -7,6 +7,7 @@ import { listPublishedBlogSummaries } from "@/lib/blog";
 import { listCategories } from "@/lib/categories";
 import { formatBRL } from "@/lib/format";
 import { SITE_URL, plainText } from "@/lib/seo";
+import { fraseAviso, fraseCompra } from "@/lib/compra";
 import { PLANTEL, criatorioJsonLd, telefoneCurto } from "@/lib/criatorio";
 import { ARTIGO_PRINCIPAL, cartoesDoBlog, diaEMes } from "@/lib/criatorio-blog";
 
@@ -53,6 +54,8 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+const esgotado = (p: { status: string; inStock?: boolean }) => p.status === "SOLD" || p.inStock === false;
+
 function Home() {
   const { posts, blog, categories } = Route.useLoaderData();
   const { settings, href } = useWhatsapp();
@@ -71,7 +74,7 @@ function Home() {
             <p>Portal Galinha GSB, especializado na Galinha Sertaneja Balão. Encontre notícias, conteúdos sobre criação e manejo, além de ovos férteis, pintinhos, galinhas e reprodutores GSB.</p>
             <div className="ini-acoes">
               <a className="ini-btn" href="#plantel">Ver aves disponíveis</a>
-              <Link to="/blog" className="ini-btn contorno">Conhecer a raça</Link>
+              <Link to="/guia" className="ini-btn contorno">Conhecer a raça</Link>
             </div>
           </div>
           <figure className="ini-hero-foto">
@@ -88,7 +91,7 @@ function Home() {
               <h2 id="plantel-titulo">Do plantel do GSB BH</h2>
               <p>Consulte a disponibilidade pelo WhatsApp. Sem ninhada no momento? Peça para ser avisado da próxima.</p>
             </div>
-            <Link to="/catalogo">Ver catálogo completo</Link>
+            <Link to="/catalogo" className="ia-todos">Ver a loja completa</Link>
           </div>
           <div className="filtros plantel-filtros" role="group" aria-label="Filtrar catálogo">
             <button className="chip" type="button" data-filtro="todas" aria-pressed="true">Todos</button>
@@ -100,17 +103,19 @@ function Home() {
           <div className="ini-catalogo">
             {produtos.map((p) => (
               <article key={p.id} data-grupo={PLANTEL[p.slug]?.grupo ?? "outros"}>
-                <div className="foto">
-                  <span>{p.status === "SOLD" || p.inStock === false ? "Esgotado" : "Sob consulta"}</span>
+                <Link to="/catalogo/$slug" params={{ slug: p.slug }} className="foto">
+                  {esgotado(p) && <span>Esgotado</span>}
                   <img src={p.images[0]} alt={PLANTEL[p.slug]?.alt ?? plainText(p.title)} width={960} height={1200} loading="lazy" decoding="async" />
-                </div>
+                </Link>
                 <div className="txt">
                   <small>{categories.find((c) => c.id === p.category)?.label}</small>
-                  <h3>{plainText(p.title)}</h3>
-                  <div className="linha">
+                  <h3><Link to="/catalogo/$slug" params={{ slug: p.slug }}>{plainText(p.title)}</Link></h3>
+                  <div className="ic-preco">
                     <b>{p.price ? formatBRL(p.price) : "Sob consulta"}{PLANTEL[p.slug]?.freteIncluso && <span className="lj-frete">Frete incluso</span>}</b>
-                    <Link to="/catalogo">Reservar</Link>
                   </div>
+                  <a className="ic-comprar" href={href(esgotado(p) ? fraseAviso(p) : fraseCompra({ item: p, qtd: 1 }))} target="_blank" rel="noopener noreferrer">
+                    <svg aria-hidden="true"><use href="#i-zap" /></svg>{esgotado(p) ? "Avise-me" : "Comprar"}
+                  </a>
                 </div>
               </article>
             ))}

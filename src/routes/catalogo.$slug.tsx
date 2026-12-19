@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/site-layout";
@@ -125,6 +126,7 @@ function PostDetail() {
   const rateMutation = useRatePostMutation(post.id);
 
   const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
+  const [qtd, setQtd] = useState(1);
   const faq = (post.faq ?? []).filter((f) => f.question.trim() || f.answer.trim());
   const related = posts
     .filter((p) => p.id !== post.id && p.status !== "DRAFT")
@@ -135,10 +137,12 @@ function PostDetail() {
   const waHref = settings
     ? whatsappHref(
         settings,
-        esgotado ? fraseAviso(post) : fraseCompra({ item: post, qtd: 1 }),
+        esgotado ? fraseAviso(post) : fraseCompra({ item: post, qtd }),
       )
     : null;
 
+  const unidade = PLANTEL[post.slug]?.unidade ?? "unidade";
+  const unidades = `${unidade}s`;
   const foto = ehFotoDoPlantel(post.images[0]);
 
   return (
@@ -160,23 +164,18 @@ function PostDetail() {
               width={1024}
               height={1024}
               fetchPriority="high"
-              className={`mx-auto aspect-square w-full max-w-md ${foto ? "rounded-[26px] object-cover shadow-[0_24px_40px_rgba(0,0,0,0.35)]" : "object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.35)]"} ${esgotado ? "opacity-80" : ""}`}
+              className={`aspect-square w-full ${foto ? "rounded-[26px] object-cover shadow-[0_24px_40px_rgba(0,0,0,0.35)]" : "object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.35)]"} ${esgotado ? "opacity-80" : ""}`}
             />
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <p className={`${EYEBROW} text-accent-warm`}>{catLabel(post.category)}</p>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-                    esgotado ? "bg-destructive text-destructive-foreground" : "bg-primary-foreground/15 text-primary-foreground"
-                  }`}
-                >
-                  {esgotado ? "Esgotado" : "Sob consulta"}
-                </span>
+                {esgotado && <span className="rounded-full bg-destructive px-3 py-1 text-xs font-semibold text-destructive-foreground">Esgotado</span>}
               </div>
               <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.06] tracking-tight md:text-5xl">{nome}</h1>
               {post.price ? (
                 <p className={`mt-5 font-display text-3xl tabular-nums md:text-4xl ${esgotado ? "text-primary-foreground/60 line-through" : "text-accent-warm"}`}>
-                  {formatBRL(post.price)}
+                  {formatBRL(post.price * qtd)}
+                  {!esgotado && <span className="ml-2 font-sans text-base text-primary-foreground/75">{qtd > 1 ? `${qtd} ${unidades}` : `por ${unidade}`}</span>}
                   {PLANTEL[post.slug]?.freteIncluso && <span className="ml-3 align-middle font-sans text-base font-semibold text-primary-foreground">frete incluso</span>}
                 </p>
               ) : null}
@@ -186,13 +185,18 @@ function PostDetail() {
                   : "A compra é feita direto com o GSB BH Criatório pelo WhatsApp, que confirma disponibilidade, envio ou retirada."}
               </p>
               {waHref && (
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <a href={waHref} target="_blank" rel="noopener noreferrer" className={`${btn.accent} focus-visible:ring-accent-warm`}>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  {!esgotado && (
+                    <div role="group" aria-label={`Quantidade de ${nome}`} className="inline-flex items-center rounded-full bg-primary-foreground/10 p-1">
+                      <button type="button" aria-label="Diminuir" disabled={qtd < 2} onClick={() => setQtd(qtd - 1)} className="h-11 w-11 rounded-full text-xl font-semibold transition hover:bg-primary-foreground/15 disabled:opacity-40">−</button>
+                      <output className="min-w-10 text-center text-lg font-bold tabular-nums">{qtd}</output>
+                      <button type="button" aria-label="Aumentar" disabled={qtd > 49} onClick={() => setQtd(qtd + 1)} className="h-11 w-11 rounded-full bg-primary-foreground/15 text-xl font-semibold transition hover:bg-primary-foreground/25">+</button>
+                    </div>
+                  )}
+                  <a href={waHref} target="_blank" rel="noopener noreferrer" className={`${btn.accent} min-h-[52px] w-full gap-2.5 px-8 text-base focus-visible:ring-accent-warm sm:w-auto`}>
+                    <svg className="h-5 w-5" aria-hidden="true"><use href="#i-zap" /></svg>
                     {esgotado ? "Avisar quando voltar" : "Comprar no WhatsApp"}
                   </a>
-                  <Link to="/guia" className={btn.outlineOnDark}>
-                    Conhecer a raça
-                  </Link>
                 </div>
               )}
             </div>
@@ -210,10 +214,19 @@ function PostDetail() {
               dangerouslySetInnerHTML={{ __html: plainTextToHtml(post.description) }}
             />
           </div>
-          <aside className="h-fit rounded-2xl border border-border bg-card p-5 md:p-6">
-            <h2 className="font-display text-xl">Avaliações</h2>
-            <div className="mt-3">
-              <StarsDisplay average={summary?.average ?? 0} count={summary?.count ?? 0} size="md" />
+          <aside className="h-fit rounded-[20px] border border-border bg-card p-6 md:p-7">
+            <h2 className="font-display text-xl">Como funciona a compra</h2>
+            <ol className="mt-4 space-y-4">
+              {["Escolha a quantidade e toque em Comprar no WhatsApp.", "Envie a mensagem, que já vai pronta.", "Combine a entrega ou a retirada com o criatório."].map((t, i) => (
+                <li key={t} className="flex items-start gap-3.5">
+                  <b className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-sm text-accent-foreground">{i + 1}</b>
+                  <span className="pt-1 text-[15px] leading-snug">{t}</span>
+                </li>
+              ))}
+            </ol>
+            <h2 className="mt-7 border-t border-border pt-6 font-display text-xl">Avaliações</h2>
+            <div className="mt-2">
+              {summary?.count ? <div className="flex items-center gap-2.5"><StarsDisplay average={summary.average} count={summary.count} size="md" /><span className="text-[15px]">{summary.average.toFixed(1).replace(".", ",")} ({summary.count} {summary.count > 1 ? "avaliações" : "avaliação"})</span></div> : <p className="text-[15px] text-muted-foreground">Ainda sem avaliações.</p>}
             </div>
             <div className="mt-3 text-sm">
               {loggedIn ? (

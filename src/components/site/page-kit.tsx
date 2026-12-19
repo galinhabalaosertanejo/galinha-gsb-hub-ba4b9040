@@ -149,13 +149,13 @@ export function ProductCard({ p, category }: { p: ProductLike; category?: string
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-border bg-card transition duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[var(--shadow-card)]">
       <Link to="/catalogo/$slug" params={{ slug: p.slug }} className="group relative block overflow-hidden bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <span
+        {esgotado && <span
           className={`absolute left-2.5 top-2.5 z-10 rounded-full px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.06em] ${
             esgotado ? "bg-foreground/70 text-background" : "bg-brand-green text-white"
           }`}
         >
-          {esgotado ? "Esgotado" : "Sob consulta"}
-        </span>
+          Esgotado
+        </span>}
         <img
           src={p.images[0]}
           alt={nome}
@@ -177,7 +177,7 @@ export function ProductCard({ p, category }: { p: ProductLike; category?: string
             href={acao}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex min-h-8 items-center rounded-full px-3 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            className={`inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               esgotado ? "bg-muted hover:brightness-95" : "bg-accent text-accent-foreground hover:brightness-105"
             }`}
           >

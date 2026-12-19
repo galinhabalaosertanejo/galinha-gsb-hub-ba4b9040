@@ -11,14 +11,10 @@ import { useWhatsapp } from "./page-kit";
 
 const ABAS = [
   { to: "/", label: "Início", area: [] },
-  { to: "/sobre", label: "Institucional", area: ["/sobre", "/contato"] },
-  { to: "/blog", label: "Blog", area: ["/blog", "/guia", "/autor"] },
   { to: "/catalogo", label: "Loja", area: ["/catalogo", "/carrinho"] },
-  {
-    to: "/privacidade",
-    label: "LGPD",
-    area: ["/privacidade", "/termos", "/cookies", "/politica-editorial", "/publicidade", "/afiliados"],
-  },
+  { to: "/guia", label: "Guia", area: ["/guia"] },
+  { to: "/blog", label: "Blog", area: ["/blog", "/autor"] },
+  { to: "/sobre", label: "Institucional", area: ["/sobre", "/contato"] },
 ];
 
 function abaAtual(pathname: string): string | undefined {

@@ -58,7 +58,7 @@ function Blog() {
       <section className="pagina-topo">
         <Penas leve />
         <div className="wrap">
-          <span className="eyebrow">Blog e Guia da GSB</span>
+          <span className="eyebrow">Blog</span>
           <h1><Palavras texto="Conteúdo sobre a GSB," destaque="escrito com fonte." /></h1>
           <p className="lead">Manejo, reprodução, saúde e seleção da Sertaneja Balão. Cada artigo indica referências técnicas e separa relato de criador de recomendação técnica.</p>
         </div>
@@ -89,7 +89,7 @@ function Blog() {
             {!lista.length && <p className="vazio">Nenhum artigo encontrado com esse filtro.</p>}
             {lista.map((p, i) => (
               <Link key={p.slug} to="/blog/$slug" params={{ slug: p.slug }} className="post" data-reveal style={{ "--d": i % 3 } as CSSProperties}>
-                <div className="foto"><img src={p.foto} alt="" loading="lazy" /></div>
+                <div className="foto"><picture><source media="(max-width: 600px)" srcSet={p.mini} /><img src={p.foto} alt="" loading="lazy" /></picture></div>
                 <div className="txt">
                   <div className="meta"><span className="cat">{p.tema}</span><span>{dataCurta(p.data)}</span>{p.min && <span>{p.min} min</span>}</div>
                   <h3>{p.titulo}</h3>

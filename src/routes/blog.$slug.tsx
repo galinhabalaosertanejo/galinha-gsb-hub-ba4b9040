@@ -8,8 +8,9 @@ import { listPosts } from "@/lib/posts";
 import { topicFor, relatedPosts, relatedProduct, linkKnownTitles } from "@/lib/related";
 import { AUTHOR } from "@/lib/author";
 import { TEMA_CURTO, chapterForPost } from "@/lib/guia-map";
-import { CONTAINER, CtaBand, EYEBROW } from "@/components/site/page-kit";
-import { SITE_URL, DEFAULT_OG_IMAGE, absUrl, plainText, truncate, pageTitle, demoteH1, stripHeadingEmojis } from "@/lib/seo";
+import { CONTAINER, CtaBand, EYEBROW, useWhatsapp } from "@/components/site/page-kit";
+import { fraseCompra } from "@/lib/compra";
+import { SITE_URL, DEFAULT_OG_IMAGE, absUrl, plainText, truncate, pageTitle, comIndice, demoteH1, stripHeadingEmojis } from "@/lib/seo";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
@@ -94,6 +95,8 @@ function formatDate(iso: string) {
 
 function BlogDetail() {
   const { post, related, guia, product, titles } = Route.useLoaderData();
+  const { href } = useWhatsapp();
+  const { html, itens } = comIndice(linkKnownTitles(stripHeadingEmojis(demoteH1(post.content)), titles));
   const tema = TEMA_CURTO[chapterForPost(post.slug)?.num ?? 0] ?? "Blog";
   return (
     <SiteLayout>
@@ -132,11 +135,11 @@ function BlogDetail() {
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-6 text-left md:px-8 lg:grid-cols-[minmax(0,1fr)_240px]">
+      <div className={`${CONTAINER} grid gap-8 pb-6 text-left lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14`}>
         <article className="relative z-10 -mt-8 min-w-0 text-left md:-mt-10">
           {post.coverImage ? (
             <div className="aspect-video overflow-hidden rounded-2xl bg-muted shadow-[var(--shadow-card)] md:rounded-3xl">
-              <img src={post.coverImage} alt={plainText(post.title)} className="h-full w-full object-contain" />
+              <img src={post.coverImage} alt={plainText(post.title)} className="h-full w-full object-cover object-[50%_35%]" />
             </div>
           ) : (
             <div className="aspect-video overflow-hidden rounded-2xl bg-muted md:rounded-3xl" />
@@ -144,6 +147,17 @@ function BlogDetail() {
           <div className="mt-4 flex justify-end">
             <BlogLikeButton postId={post.id} initialCount={post.likeCount ?? 0} />
           </div>
+
+          {itens.length > 2 && (
+            <details className="mt-2 rounded-2xl border border-border bg-card lg:hidden">
+              <summary className="cursor-pointer px-5 py-4 text-base font-semibold">Neste artigo ({itens.length} tópicos)</summary>
+              <ol className="space-y-1 px-5 pb-4">
+                {itens.map((i) => (
+                  <li key={i.id}><a href={`#${i.id}`} className="block py-2 text-[15px] leading-snug text-muted-foreground">{i.texto}</a></li>
+                ))}
+              </ol>
+            </details>
+          )}
 
           {/* Anúncio dentro do conteúdo — visível no mobile/tablet */}
           <AdSlot
@@ -161,7 +175,7 @@ function BlogDetail() {
             }
           />
 
-          <div className="prose prose-sm mt-5 max-w-none text-left text-foreground/90 md:text-base blog-content" dangerouslySetInnerHTML={{ __html: linkKnownTitles(stripHeadingEmojis(demoteH1(post.content)), titles) }} />
+          <div className="prose prose-sm mt-5 max-w-none text-left text-foreground/90 md:text-[17px] blog-content" dangerouslySetInnerHTML={{ __html: html }} />
 
           {(post.blocks ?? []).length > 0 && (
             <div className="mt-6 space-y-5">
@@ -193,7 +207,7 @@ function BlogDetail() {
           <AdSlot
             slot="blog"
             label="Espaço publicitário — formato vertical"
-            className="sticky top-24"
+            className="mb-8"
             format="vertical"
             fullWidthResponsive={false}
             style={{ minHeight: 600 }}
@@ -205,6 +219,35 @@ function BlogDetail() {
               </div>
             }
           />
+          <div className="sticky top-24 space-y-5">
+            {itens.length > 2 && (
+              <nav aria-label="Neste artigo" className="rounded-[20px] border border-border bg-card p-5">
+                <p className="font-display text-lg font-medium">Neste artigo</p>
+                <ol className="mt-2 max-h-[46vh] overflow-y-auto pr-1">
+                  {itens.map((i) => (
+                    <li key={i.id} className="border-t border-border first:border-t-0">
+                      <a href={`#${i.id}`} className="block py-2.5 text-sm leading-snug text-muted-foreground transition hover:text-primary">{i.texto}</a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+            {product && (
+              <div className="rounded-[20px] bg-primary-deep p-5 text-primary-foreground">
+                <div className="flex items-center gap-4">
+                  {product.image && <img src={product.image} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-xl object-cover" />}
+                  <p>
+                    <span className="block text-sm text-primary-foreground/75">Do nosso plantel</span>
+                    <span className="block font-display text-lg leading-snug">{plainText(product.title)}</span>
+                  </p>
+                </div>
+                <a href={href(fraseCompra({ item: product, qtd: 1 }))} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 text-sm font-semibold text-accent-foreground transition hover:brightness-105">
+                  <svg className="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-zap" /></svg>
+                  Comprar no WhatsApp
+                </a>
+              </div>
+            )}
+          </div>
         </aside>
       </div>
       <CtaBand title="Ficou com alguma dúvida?" text="Pergunte direto ao criador pelo WhatsApp." message={`Olá! Li o artigo "${plainText(post.title)}" e tenho uma dúvida.`} />

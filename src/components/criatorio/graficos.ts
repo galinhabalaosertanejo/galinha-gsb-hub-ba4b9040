@@ -118,7 +118,7 @@ export const graficos: Record<string, (box: HTMLElement) => void> = {
       { r: "Brahma", s: "macho", min: 5.4, cor: "#b8892a", tipo: "padrao", nota: "cerca de 5,4 kg (12 lb)" },
       { r: "Brahma", s: "fêmea", min: 4.5, cor: "#d4a640", tipo: "padrao", nota: "cerca de 4,5 kg (10 lb)" }
     ];
-    const W = largura(box), L = W < 420 ? 118 : 136, R = W < 420 ? 56 : 30, row = 38, T = 10, H = T + dados.length * row + 34, max = 9;
+    const W = largura(box), L = W < 420 ? 146 : 150, R = W < 420 ? 56 : 30, row = 38, T = 10, H = T + dados.length * row + 34, max = 9;
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Peso adulto: GSB macho 6 a 8 kg e fêmea 4 a 6 kg; Índio Gigante mínimo 4,5 e 3 kg; Brahma cerca de 5,4 e 4,5 kg" }, box);
     const tip = dica(box);
     const sx = (v: number) => L + (v / max) * (W - L - R);
