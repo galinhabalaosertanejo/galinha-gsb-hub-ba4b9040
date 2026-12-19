@@ -58,3 +58,19 @@
 
 /* Índice do artigo: o título não para atrás do cabeçalho fixo */
 .blog-content h2[id] { scroll-margin-top: 96px; }
+
+/* Propaganda de afiliado no fim do Início */
+:where(.gsbbh) .propaganda { display: block; color: #f6efdf; text-decoration: none; border-radius: 26px; }
+:where(.gsbbh) .propaganda:focus-visible { outline: 3px solid var(--ouro); outline-offset: 4px; }
+:where(.gsbbh) .pg-larga { display: block; width: 100%; height: auto; transition: transform 0.4s var(--ease); }
+:where(.gsbbh) .propaganda:hover .pg-larga { transform: translateY(-3px); }
+:where(.gsbbh) .pg-alta { display: none; }
+@media (max-width: 760px) {
+  :where(.gsbbh) .pg-larga { display: none; }
+  :where(.gsbbh) .pg-alta { display: grid; gap: 10px; padding: 18px 20px 20px; border-radius: 26px; background: #183922; text-align: center; }
+  :where(.gsbbh) .pg-alta img { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto 4px; }
+  :where(.gsbbh) .pg-alta strong { font: 600 26px/1.15 var(--serif); text-wrap: balance; }
+  :where(.gsbbh) .pg-alta span { font-size: 16px; line-height: 1.5; }
+  :where(.gsbbh) .pg-alta b { display: grid; place-items: center; min-height: 50px; margin-top: 4px; border-radius: 99px; background: #eeab3c; color: #10301c; font-size: 17px; font-weight: 700; }
+  :where(.gsbbh) .pg-alta small { font-size: 13.5px; opacity: 0.85; }
+}

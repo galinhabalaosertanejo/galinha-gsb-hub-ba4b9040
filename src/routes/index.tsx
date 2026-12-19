@@ -7,8 +7,9 @@ import { listPublishedBlogSummaries } from "@/lib/blog";
 import { listCategories } from "@/lib/categories";
 import { formatBRL } from "@/lib/format";
 import { SITE_URL, plainText } from "@/lib/seo";
+import { PropagandaAlimentador } from "@/components/site/propaganda";
 import { fraseAviso, fraseCompra } from "@/lib/compra";
-import { PLANTEL, criatorioJsonLd, telefoneCurto } from "@/lib/criatorio";
+import { PLANTEL, criatorioJsonLd } from "@/lib/criatorio";
 import { ARTIGO_PRINCIPAL, cartoesDoBlog, diaEMes } from "@/lib/criatorio-blog";
 
 // Trazido do pacote "Site GSB BH Criatório" com os mesmos textos e classes
@@ -58,7 +59,7 @@ const esgotado = (p: { status: string; inStock?: boolean }) => p.status === "SOL
 
 function Home() {
   const { posts, blog, categories } = Route.useLoaderData();
-  const { settings, href } = useWhatsapp();
+  const { href } = useWhatsapp();
   const produtos = posts.filter((p) => p.status !== "DRAFT");
   const artigos = cartoesDoBlog(blog.filter((p) => p.published));
   const principal = artigos.find((p) => p.slug.startsWith(ARTIGO_PRINCIPAL)) ?? artigos[0];
@@ -242,14 +243,7 @@ function Home() {
       </section>
       <section className="ini-secao ini-fim">
         <div className="wrap">
-          <div className="ini-chamada">
-            <div>
-              <h2>Quer reservar a próxima ninhada?</h2>
-              <p>Fale direto com o criatório para reservar ovos e pintinhos ou tirar dúvidas de manejo.</p>
-              <a className="ini-tel" href={`tel:+${settings.whatsapp.replace(/\D/g, "")}`}>{telefoneCurto(settings.whatsapp)}</a>
-            </div>
-            <a className="ini-btn" href={href("Olá! Vim pelo site e quero saber da próxima ninhada de GSB.")} target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
-          </div>
+          <PropagandaAlimentador />
         </div>
       </section>
     </SiteLayout>
