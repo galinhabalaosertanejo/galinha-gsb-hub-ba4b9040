@@ -1,0 +1,49 @@
+/* Artigos da página inicial. Cores e letras vêm das variáveis de criatorio.css. */
+
+:where(.gsbbh) .ini-cabeca > .ia-todos { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--linha); text-decoration: none; transition: background 0.3s; }
+:where(.gsbbh) .ini-cabeca > .ia-todos:hover { background: var(--creme-2); }
+
+:where(.gsbbh) .ia-grade { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; }
+:where(.gsbbh) .ia-grade a { text-decoration: none; background: var(--papel); border: 1px solid var(--linha); transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+:where(.gsbbh) .ia-grade a:hover { transform: translateY(-3px); box-shadow: var(--sombra-card); }
+:where(.gsbbh) .ia-grade img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); }
+:where(.gsbbh) .ia-grade a:hover img { transform: scale(1.04); }
+:where(.gsbbh) .ia-grade small { font: 700 11.5px/1.4 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mata-3); }
+
+:where(.gsbbh) .ia-destaque { display: grid; grid-template-rows: minmax(0, 1fr) auto; border-radius: 24px; overflow: hidden; }
+:where(.gsbbh) .ia-capa { position: relative; overflow: hidden; min-height: 300px; }
+:where(.gsbbh) .ia-capa img { position: absolute; inset: 0; object-position: 35% 50%; }
+:where(.gsbbh) .ia-capa span { position: absolute; right: 16px; top: 16px; padding: 6px 14px; border-radius: 99px; background: var(--marca-ouro); color: var(--marca-ouro-tinta); font-size: 13px; font-weight: 600; }
+:where(.gsbbh) .ia-txt { padding: 22px 26px 24px; }
+:where(.gsbbh) .ia-txt h3 { margin-top: 8px; font-size: clamp(23px, 2.4vw, 29px); font-weight: 500; line-height: 1.2; text-wrap: balance; }
+:where(.gsbbh) .ia-txt p { margin-top: 10px; font-size: 15.5px; line-height: 1.55; color: var(--tinta-2); }
+:where(.gsbbh) .ia-ler { display: inline-block; margin-top: 16px; font-size: 15px; font-weight: 600; color: var(--mata-3); }
+:where(.gsbbh) .ia-ler i { display: inline-block; font-style: normal; transition: transform 0.3s var(--ease); }
+:where(.gsbbh) .ia-destaque:hover .ia-ler i { transform: translateX(5px); }
+
+:where(.gsbbh) .ia-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; gap: 14px; }
+:where(.gsbbh) .ia-lista a { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 18px; align-items: center; height: 100%; min-height: 132px; padding: 10px 18px 10px 10px; border-radius: 20px; }
+:where(.gsbbh) .ia-mini { position: relative; align-self: stretch; overflow: hidden; border-radius: 13px; background: var(--creme-2); }
+:where(.gsbbh) .ia-mini img { position: absolute; inset: 0; object-position: 50% 35%; }
+/* A ave ocupa a foto toda: corta embaixo, não a cabeça. */
+:where(.gsbbh) .ia-mini img[src$="/pintada.webp"] { object-position: 50% 0; }
+:where(.gsbbh) .ia-item { display: grid; gap: 5px; }
+:where(.gsbbh) .ia-item strong { font: 500 17.5px/1.3 var(--serif); color: var(--tinta); }
+:where(.gsbbh) .ia-item em { font: 400 13.5px/1.4 var(--sans); color: var(--tinta-2); }
+
+:where(.gsbbh) .ia-temas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
+:where(.gsbbh) .ia-temas span { margin-right: 6px; font-size: 14.5px; font-weight: 600; color: var(--tinta-2); }
+:where(.gsbbh) .ia-temas a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 99px; background: var(--creme-2); font-size: 14px; font-weight: 600; text-decoration: none; transition: background 0.3s, color 0.3s; }
+:where(.gsbbh) .ia-temas a:hover { background: var(--marca-ouro); color: var(--marca-ouro-tinta); }
+
+@media (max-width: 960px) {
+  :where(.gsbbh) .ia-grade { grid-template-columns: minmax(0, 1fr); }
+  :where(.gsbbh) .ia-capa { min-height: 0; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 560px) {
+  :where(.gsbbh) .ia-txt { padding: 18px 18px 20px; }
+  :where(.gsbbh) .ia-lista { gap: 12px; }
+  :where(.gsbbh) .ia-lista a { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding-right: 14px; }
+  :where(.gsbbh) .ia-item strong { font-size: 16px; }
+  :where(.gsbbh) .ia-temas span { width: 100%; }
+}

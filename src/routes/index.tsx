@@ -159,28 +159,40 @@ function Home() {
               <h2 id="blog-titulo">Artigos sobre a GSB</h2>
               <p>Manejo, reprodução e saúde da Galinha Sertaneja Balão.</p>
             </div>
-            <Link to="/blog">Todos os artigos</Link>
+            <Link to="/blog" className="ia-todos">Todos os artigos</Link>
           </div>
-          <div className="ini-artigos">
+          <div className="ia-grade">
             {principal && (
-              <Link to="/blog/$slug" params={{ slug: principal.slug }} className="principal">
-                <img src="/criatorio/aves-galinheiro.jpg" alt="" width={1200} height={630} loading="lazy" decoding="async" />
-                <div>
-                  <small>Blog</small>
+              <Link to="/blog/$slug" params={{ slug: principal.slug }} className="ia-destaque">
+                <div className="ia-capa">
+                  <img src="/criatorio/aves-galinheiro.jpg" alt="" width={1200} height={630} loading="lazy" decoding="async" />
+                  <span>Comece por aqui</span>
+                </div>
+                <div className="ia-txt">
+                  <small>{principal.tema}{principal.min ? ` · ${principal.min} min de leitura` : ""}</small>
                   <h3>{principal.titulo}</h3>
                   <p>{principal.resumo}</p>
+                  <b className="ia-ler">Ler o artigo <i aria-hidden="true">→</i></b>
                 </div>
               </Link>
             )}
-            <ul>
+            <ul className="ia-lista">
               {recentes.map((p) => (
                 <li key={p.slug}>
-                  <Link to="/blog/$slug" params={{ slug: p.slug }}><small>{p.tema} · {diaEMes(p.data)}</small>{p.titulo}</Link>
+                  <Link to="/blog/$slug" params={{ slug: p.slug }}>
+                    <span className="ia-mini"><img src={p.mini} alt="" width={400} height={400} loading="lazy" decoding="async" /></span>
+                    <span className="ia-item">
+                      <small>{p.tema} · {diaEMes(p.data)}</small>
+                      <strong>{p.titulo}</strong>
+                      {p.min && <em>{p.min} min de leitura</em>}
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
-          <nav className="ini-temas" aria-label="Capítulos do Guia da GSB">
+          <nav className="ia-temas" aria-label="Capítulos do Guia da GSB">
+            <span>Leia por assunto</span>
             <Link to="/guia/alimentacao">Alimentação</Link>
             <Link to="/guia/reproducao">Reprodução</Link>
             <Link to="/guia/pintinhos">Pintinhos</Link>

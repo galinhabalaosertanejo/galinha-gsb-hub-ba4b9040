@@ -41,6 +41,10 @@ export function capaAtual(slug: string, url: string): string {
   return a && url.includes(`/${a.capa}-`) ? a.foto : url;
 }
 
+const FOTOS = new Set(Object.values(ARTIGOS).map((a) => a.foto));
+/** Versão leve (400 px) das fotos da lista acima, em public/criatorio/mini. Capa do painel fica como está. */
+const miniatura = (foto: string) => (FOTOS.has(foto) ? foto.replace("/criatorio/", "/criatorio/mini/") : foto);
+
 type Resumo = { slug: string; title: string; excerpt: string | null; coverImage: string | null; createdAt: string };
 
 export function cartoesDoBlog(posts: Resumo[]) {
@@ -54,6 +58,7 @@ export function cartoesDoBlog(posts: Resumo[]) {
         titulo: plainText(p.title),
         resumo: truncate(plainText(p.excerpt)),
         foto: p.coverImage || "/logo.png",
+        mini: miniatura(p.coverImage || "/logo.png"),
         tema: a?.tema ?? TEMA_CURTO[chapterForPost(p.slug)?.num ?? 0] ?? "Blog",
         min: a?.min,
         data: a?.data ?? p.createdAt.slice(0, 10),
