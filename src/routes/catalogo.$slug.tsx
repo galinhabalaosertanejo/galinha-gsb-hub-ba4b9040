@@ -14,6 +14,7 @@ import { authClient } from "@/lib/auth-client";
 import { CONTAINER, CtaBand, EYEBROW, ProductCard, SectionHeader, btn, textLink } from "@/components/site/page-kit";
 import { SITE_URL, absUrl, plainText, truncate } from "@/lib/seo";
 import { formatBRL, plainTextToHtml } from "@/lib/format";
+import { CRIATORIO, ehFotoDoPlantel } from "@/lib/criatorio";
 
 export const Route = createFileRoute("/catalogo/$slug")({
   loader: async ({ params }) => {
@@ -69,7 +70,7 @@ export const Route = createFileRoute("/catalogo/$slug")({
           priceCurrency: "BRL",
           price: post.price.toFixed(2),
           availability: post.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-          seller: { "@type": "Organization", name: "Galinha GSB" },
+          seller: { "@type": "Organization", name: CRIATORIO.nome },
         },
       } : {}),
       ...(rating && rating.count > 0 ? {
@@ -137,6 +138,8 @@ function PostDetail() {
       )
     : null;
 
+  const foto = ehFotoDoPlantel(post.images[0]);
+
   return (
     <SiteLayout>
       {/* ── Topo do produto ─────────────────────────────────── */}
@@ -156,7 +159,7 @@ function PostDetail() {
               width={1024}
               height={1024}
               fetchPriority="high"
-              className={`mx-auto aspect-square w-full max-w-md object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.35)] ${esgotado ? "opacity-80" : ""}`}
+              className={`mx-auto aspect-square w-full max-w-md ${foto ? "rounded-[26px] object-cover shadow-[0_24px_40px_rgba(0,0,0,0.35)]" : "object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.35)]"} ${esgotado ? "opacity-80" : ""}`}
             />
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -166,7 +169,7 @@ function PostDetail() {
                     esgotado ? "bg-destructive text-destructive-foreground" : "bg-primary-foreground/15 text-primary-foreground"
                   }`}
                 >
-                  {esgotado ? "Esgotado" : "Disponível"}
+                  {esgotado ? "Esgotado" : "Sob consulta"}
                 </span>
               </div>
               <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.06] tracking-tight md:text-5xl">{nome}</h1>
@@ -178,7 +181,7 @@ function PostDetail() {
               <p className="mt-4 max-w-md text-sm leading-relaxed text-primary-foreground/80">
                 {esgotado
                   ? "Este item está esgotado no momento. Peça pelo WhatsApp para ser avisado quando houver reposição."
-                  : "A reserva é feita direto com o criador pelo WhatsApp, que confirma disponibilidade, envio ou retirada."}
+                  : "A reserva é feita direto com o GSB BH Criatório pelo WhatsApp, que confirma disponibilidade, envio ou retirada."}
               </p>
               {waHref && (
                 <div className="mt-6 flex flex-wrap gap-3">
@@ -254,7 +257,7 @@ function PostDetail() {
           <section className="mt-14">
             <SectionHeader
               eyebrow="Catálogo"
-              title="Mais do plantel"
+              title="Mais do plantel do GSB BH"
               action={
                 <Link to="/catalogo" className={textLink}>
                   Ver catálogo completo

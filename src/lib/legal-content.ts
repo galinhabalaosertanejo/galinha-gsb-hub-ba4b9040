@@ -17,7 +17,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
     sections: [
       {
         heading: "1. O que é este site",
-        body: "O Galinha GSB é um portal informativo sobre a raça Sertanejo Balão (GSB) e um espaço de venda direta de ovos férteis, pintinhos, galinhas e reprodutores mantidos no plantel do criador Leonardo Reis. O conteúdo inclui artigos sobre manejo, nutrição, genética e história da raça, além de um catálogo de animais disponíveis para aquisição.",
+        body: "O Galinha GSB é um portal informativo sobre a raça Sertanejo Balão (GSB) e um espaço de venda direta de ovos férteis, pintinhos, galinhas e reprodutores do plantel do GSB BH Criatório, de Renato César Soares, em Esmeraldas, MG. O conteúdo inclui artigos sobre manejo, nutrição, genética e história da raça, além de um catálogo de animais disponíveis para aquisição.",
       },
       {
         heading: "2. Natureza dos produtos",
@@ -25,7 +25,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
       },
       {
         heading: "3. Como funcionam as negociações",
-        body: "As negociações são conduzidas diretamente via WhatsApp (+55 31 98625-0673) ou pelo formulário de contato do site. Preços, disponibilidade e condições de envio são definidos no momento do contato e podem mudar sem aviso prévio. O fechamento de uma compra só ocorre após confirmação expressa de ambas as partes pelo canal de comunicação.",
+        body: "As negociações são conduzidas diretamente via WhatsApp (+55 31 98881-8555) ou pelo formulário de contato do site. Preços, disponibilidade e condições de envio são definidos no momento do contato e podem mudar sem aviso prévio. O fechamento de uma compra só ocorre após confirmação expressa de ambas as partes pelo canal de comunicação.",
       },
       {
         heading: "4. Responsabilidades do usuário",
@@ -37,49 +37,11 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
       },
       {
         heading: "6. Propriedade intelectual",
-        body: "Textos, fotografias, vídeos e demais conteúdos publicados no site são de autoria própria, salvo quando indicado de outra forma. É proibida a reprodução total ou parcial sem autorização por escrito de Leonardo Reis.",
+        body: "Textos, fotografias, vídeos e demais conteúdos publicados no site são de autoria própria, salvo quando indicado de outra forma. É proibida a reprodução total ou parcial sem autorização por escrito do GSB BH Criatório.",
       },
       {
         heading: "7. Alterações",
         body: "Estes termos podem ser atualizados sempre que necessário. A versão vigente é a publicada nesta página, com data de última atualização indicada no rodapé.",
-      },
-    ],
-  },
-
-  privacidade: {
-    slug: "/privacidade",
-    title: "Política de Privacidade",
-    description: "Como o site Galinha GSB coleta, usa e protege seus dados pessoais, em conformidade com a LGPD.",
-    intro:
-      "Esta política explica, de forma direta, como o site Galinha GSB coleta, usa e protege seus dados. O controlador responsável é Leonardo Reis, operador do site galinhagsb.com.br, acessível pelo e-mail galinhabalaosertanejo@gmail.com ou pelo WhatsApp +55 31 98625-0673. Esta política está em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei 13.709/2018).",
-    sections: [
-      {
-        heading: "1. Dados que coletamos",
-        body: "Coletamos apenas o que você fornece voluntariamente: nome, e-mail e mensagem quando você usa o formulário de contato; nome e texto quando você publica um comentário ou avaliação em anúncios. Além disso, ferramentas de análise e publicidade coletam dados técnicos de navegação automaticamente, como páginas visitadas, tempo de permanência, tipo de dispositivo e endereço IP anonimizado.",
-      },
-      {
-        heading: "2. Como usamos os dados",
-        body: "Os dados fornecidos voluntariamente são usados exclusivamente para responder ao seu contato ou publicar seu comentário. Os dados de navegação são usados para entender como o site é acessado (análise de audiência) e para exibir anúncios relevantes. Não usamos seus dados para envio de e-mails em massa, newsletters ou campanhas de marketing sem sua solicitação.",
-      },
-      {
-        heading: "3. Parceiros e tecnologias de terceiros",
-        body: "O site poderá utilizar o Google AdSense para exibição de anúncios. O Google pode usar o cookie DART e tecnologias similares para personalizar os anúncios com base nas suas visitas a este e a outros sites. O Google tem política de privacidade própria, disponível em policies.google.com/privacy. Podemos utilizar também ferramentas de análise de audiência, como o Google Analytics, que processa dados de forma agregada e anonimizada.",
-      },
-      {
-        heading: "4. Armazenamento local no seu navegador",
-        body: "Recursos como carrinho de compras, lista de favoritos e preferência de tema claro/escuro são salvos diretamente no seu navegador (localStorage), sem transmissão para nossos servidores. Você pode apagar esses dados a qualquer momento nas configurações do navegador.",
-      },
-      {
-        heading: "5. Compartilhamento de dados",
-        body: "Não vendemos, alugamos ou compartilhamos seus dados pessoais com terceiros para fins comerciais. Compartilhamos informações técnicas estritamente necessárias com provedores de infraestrutura (hospedagem, banco de dados) e parceiros de publicidade (Google), que possuem políticas de privacidade próprias e estão sujeitos às mesmas obrigações legais.",
-      },
-      {
-        heading: "6. Seus direitos segundo a LGPD",
-        body: "Você tem direito a: confirmar a existência de tratamento dos seus dados; acessar os dados que temos sobre você; corrigir dados incompletos ou desatualizados; solicitar a exclusão dos dados que forneceu voluntariamente; revogar consentimentos dados anteriormente. Para exercer qualquer desses direitos, entre em contato pelo e-mail galinhabalaosertanejo@gmail.com.",
-      },
-      {
-        heading: "7. Retenção e segurança",
-        body: "Os dados fornecidos em formulários e comentários são mantidos enquanto o conteúdo ao qual estão associados existir no site. Adotamos medidas técnicas razoáveis para proteger as informações contra acesso não autorizado. Em caso de incidente de segurança que afete dados pessoais, notificaremos os titulares e a ANPD conforme exigido pela LGPD.",
       },
     ],
   },
@@ -127,7 +89,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
       },
       {
         heading: "2. O que recomendamos e por quê",
-        body: "As recomendações publicadas no Galinha GSB — sejam rações, incubadoras, equipamentos de manejo ou insumos para criação de aves — refletem a experiência prática de Leonardo Reis com a criação da raça GSB ao longo de mais de 10 anos. A existência ou não de comissão não determina se um produto aparece no site: só recomendamos o que usamos ou avaliamos como útil para criadores da raça.",
+        body: "As recomendações publicadas no Galinha GSB — sejam rações, incubadoras, equipamentos de manejo ou insumos para criação de aves — refletem a experiência prática do GSB BH Criatório com a criação da raça GSB. A existência ou não de comissão não determina se um produto aparece no site: só recomendamos o que usamos ou avaliamos como útil para criadores da raça.",
       },
       {
         heading: "3. Transparência editorial",
@@ -150,7 +112,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
     sections: [
       {
         heading: "1. Quem escreve",
-        body: "Os conteúdos são escritos por Leonardo Reis, criador da raça Sertanejo Balão e responsável pelo plantel e pelo site. Cada artigo é assinado, e a página de autor (galinhagsb.com.br/autor/leonardo-reis) reúne todos os textos publicados.",
+        body: "Os conteúdos são publicados pelo GSB BH Criatório, de Renato César Soares, responsável pelo plantel e pelo site. Cada artigo é assinado pelo criatório, e a página do autor (galinhagsb.com.br/autor/gsb-bh-criatorio) reúne todos os textos publicados.",
       },
       {
         heading: "2. Como os conteúdos são produzidos",
@@ -182,7 +144,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
       },
       {
         heading: "9. Alterações nesta política",
-        body: "Esta política pode ser atualizada para refletir mudanças na forma de produzir os conteúdos. A versão em vigor é sempre a publicada nesta página. Última atualização: 13 de outubro de 2026.",
+        body: "Esta política pode ser atualizada para refletir mudanças na forma de produzir os conteúdos. A versão em vigor é sempre a publicada nesta página. Última atualização: 19 de dezembro de 2026.",
       },
     ],
   },

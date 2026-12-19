@@ -12,20 +12,22 @@
 // Páginas noindex (conta, carrinho, admin, catálogo com filtro) ficam de fora.
 
 import { SITE_URL } from "./seo";
+import { AUTHOR } from "./author";
+import { fotoAtual } from "./criatorio";
 
 // Data da última mudança REAL de conteúdo das páginas fixas. Atualize ao
 // editar o texto dessas páginas — o Google ignora lastmod que muda sempre.
 const GUIA_UPDATED = "2026-09-27";
 const STATIC_PAGES: { path: string; lastmod: string }[] = [
-  { path: "/sobre", lastmod: "2026-10-13" },
-  { path: "/autor/leonardo-reis", lastmod: "2026-09-28" },
-  { path: "/contato", lastmod: "2026-08-31" },
-  { path: "/afiliados", lastmod: "2026-08-02" },
+  { path: "/sobre", lastmod: "2026-12-19" },
+  { path: AUTHOR.path, lastmod: "2026-12-19" },
+  { path: "/contato", lastmod: "2026-12-19" },
+  { path: "/afiliados", lastmod: "2026-12-19" },
   { path: "/publicidade", lastmod: "2026-08-02" },
-  { path: "/privacidade", lastmod: "2026-08-02" },
-  { path: "/termos", lastmod: "2026-08-02" },
+  { path: "/privacidade", lastmod: "2026-12-19" },
+  { path: "/termos", lastmod: "2026-12-19" },
   { path: "/cookies", lastmod: "2026-08-02" },
-  { path: "/politica-editorial", lastmod: "2026-10-13" },
+  { path: "/politica-editorial", lastmod: "2026-12-19" },
 ];
 const GUIA_PAGES = [
   "/guia",
@@ -142,7 +144,7 @@ const catalogoEntries = (c: Content): Entry[] =>
   c.posts.map((p) => ({
     loc: `/catalogo/${p.slug}`,
     lastmod: day(p.updatedAt),
-    ...(p.images[0] ? { image: p.images[0].url } : {}),
+    ...(p.images[0] ? { image: fotoAtual(p.images[0].url) } : {}),
   }));
 
 export async function handleSitemap(pathname: string): Promise<Response> {

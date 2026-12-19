@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "./prisma";
 import { requireAdmin } from "./admin-auth";
 import { cached, invalidateAfter } from "./server-cache";
+import { contatosAtuais } from "./criatorio";
 
 const SETTINGS_KEY = "settings:main";
 const SETTINGS_TTL = 5 * 60_000; // 5 min
@@ -23,7 +24,7 @@ export const getSettings = createServerFn({ method: "GET" }).handler(async () =>
           "Ovos férteis, galinhas e reprodutores da linhagem Sertanejo Balão — criados com dedicação, procedência conhecida e suporte ao criador.",
       },
     });
-    return settings;
+    return contatosAtuais(settings);
   }),
 );
 
@@ -53,6 +54,6 @@ export const updateSettings = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     return invalidateAfter(SETTINGS_KEY, async () => {
-      return prisma.siteSettings.update({ where: { id: "main" }, data });
+      return contatosAtuais(await prisma.siteSettings.update({ where: { id: "main" }, data }));
     });
   });

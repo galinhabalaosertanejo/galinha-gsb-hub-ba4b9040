@@ -3,6 +3,11 @@ import { useEffect, useState } from "react";
 import { Cookie } from "lucide-react";
 import { CONSENT_KEY as KEY, updateConsent } from "@/lib/analytics";
 
+const REABRIR = "gsb:rever-cookies";
+
+/** Reabre o aviso para a pessoa mudar a escolha (botão da página LGPD). */
+export const reverCookies = () => window.dispatchEvent(new Event(REABRIR));
+
 export function CookieBanner() {
   const [show, setShow] = useState(false);
 
@@ -12,6 +17,9 @@ export function CookieBanner() {
     } catch {
       /* armazenamento indisponível */
     }
+    const abrir = () => setShow(true);
+    window.addEventListener(REABRIR, abrir);
+    return () => window.removeEventListener(REABRIR, abrir);
   }, []);
 
   // Marca no <html> que o aviso está aberto: o botão flutuante do WhatsApp

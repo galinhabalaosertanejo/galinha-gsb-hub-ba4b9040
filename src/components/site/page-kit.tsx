@@ -4,6 +4,7 @@ import { useSettingsQuery, EMPTY_SETTINGS } from "@/lib/hooks/use-settings";
 import { whatsappHref, type SiteSettings } from "@/lib/mock-store";
 import { plainText } from "@/lib/seo";
 import { formatBRL } from "@/lib/format";
+import { ehFotoDoPlantel } from "@/lib/criatorio";
 
 // Kit visual compartilhado. Visual novo (dez/2026, pacote "Site GSB BH
 // Criatório"): fundo creme, cartões papel, títulos em Fraunces de peso médio,
@@ -146,20 +147,20 @@ export function ProductCard({ p, category }: { p: ProductLike; category?: string
   const acao = href(esgotado ? `Olá! Gostaria de ser avisado quando houver reposição de: ${nome}` : `Olá! Gostaria de reservar: ${nome}`);
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-border bg-card transition duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[var(--shadow-card)]">
-      <Link to="/catalogo/$slug" params={{ slug: p.slug }} className="group relative block bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Link to="/catalogo/$slug" params={{ slug: p.slug }} className="group relative block overflow-hidden bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <span
           className={`absolute left-2.5 top-2.5 z-10 rounded-full px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.06em] ${
             esgotado ? "bg-foreground/70 text-background" : "bg-brand-green text-white"
           }`}
         >
-          {esgotado ? "Esgotado" : "Disponível"}
+          {esgotado ? "Esgotado" : "Sob consulta"}
         </span>
         <img
           src={p.images[0]}
           alt={nome}
           loading="lazy"
           decoding="async"
-          className={`aspect-square w-full object-contain p-4 transition duration-500 group-hover:scale-[1.04] ${esgotado ? "opacity-70" : ""}`}
+          className={`aspect-square w-full ${ehFotoDoPlantel(p.images[0]) ? "object-cover" : "object-contain p-4"} transition duration-500 group-hover:scale-[1.04] ${esgotado ? "opacity-70" : ""}`}
         />
       </Link>
       <div className="flex flex-1 flex-col gap-1 px-4 pb-4 pt-3.5">
@@ -187,10 +188,10 @@ export function ProductCard({ p, category }: { p: ProductLike; category?: string
   );
 }
 
-/** Chamada final para falar com o criador. */
+/** Chamada final para falar com o criatório. */
 export function CtaBand({
   title = "Quer reservar a próxima ninhada?",
-  text = "Fale direto com o criador para reservar ovos e pintinhos ou tirar dúvidas de manejo.",
+  text = "Fale direto com o criatório para reservar ovos e pintinhos ou tirar dúvidas de manejo.",
   message = "Olá! Vim pelo site e gostaria de conversar sobre a Sertaneja Balão.",
 }: {
   title?: string;

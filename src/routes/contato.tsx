@@ -10,14 +10,14 @@ import { CONTAINER, PageHero, SectionHeader, btn } from "@/components/site/page-
 export const Route = createFileRoute("/contato")({
   head: () => ({
     meta: [
-      { title: "Contato — Galinha GSB" },
-      { name: "description", content: "Fale com a Galinha GSB por WhatsApp, Instagram ou e-mail." },
-      { property: "og:title", content: "Contato — Galinha GSB" },
+      { title: "Contato — GSB BH Criatório | Galinha GSB" },
+      { name: "description", content: "Fale com o GSB BH Criatório, em Esmeraldas, MG, por WhatsApp, Instagram ou e-mail." },
+      { property: "og:title", content: "Contato — GSB BH Criatório | Galinha GSB" },
       { property: "og:description", content: "Fale conosco para conhecer o plantel e comprar aves da raça GSB." },
       { property: "og:image", content: "https://galinhagsb.com.br/logo.png" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "Contato — Galinha GSB" },
+      { name: "twitter:title", content: "Contato — GSB BH Criatório | Galinha GSB" },
       { name: "twitter:description", content: "Fale conosco para conhecer o plantel e comprar aves da raça GSB." },
     ],
   }),
@@ -35,7 +35,7 @@ function Contact() {
 
   // Antes o formulário só mostrava "Mensagem enviada!" sem enviar nada.
   // O projeto não tem serviço de e-mail, então a mensagem é montada e aberta
-  // no WhatsApp do criador (ou no e-mail, se não houver WhatsApp configurado).
+  // no WhatsApp do criatório (ou no e-mail, se não houver WhatsApp configurado).
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) { setError("Informe seu nome."); return; }
@@ -75,8 +75,8 @@ function Contact() {
     <SiteLayout>
       <PageHero
         eyebrow="Contato"
-        title="Fale com o criador"
-        intro="Dúvidas sobre a raça, reserva de ovos e pintinhos, envio ou retirada: quem responde é o próprio Leonardo Reis, sem atendimento automático."
+        title="Fale com o criatório"
+        intro="Dúvidas sobre a raça, reserva de ovos e pintinhos, envio ou retirada: fale direto com o GSB BH Criatório, de Renato César Soares, em Esmeraldas, MG."
       >
         <a href={whatsappHref(s as SiteSettings, "Olá! Vim pelo site e gostaria de mais informações.")} target="_blank" rel="noopener noreferrer" className={`${btn.accent} focus-visible:ring-accent-warm`}>
           Chamar no WhatsApp
@@ -104,7 +104,7 @@ function Contact() {
         ) : (
           <form onSubmit={handleSubmit} className="rounded-2xl border border-border bg-card p-6 md:p-8">
             <h2 id="formulario" className="font-display text-2xl">Envie uma mensagem</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Ao enviar, sua mensagem abre pronta no WhatsApp do criador.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Ao enviar, sua mensagem abre pronta no WhatsApp do criatório.</p>
             <div className="mt-6 space-y-4">
               <div>
                 <label className={labelCls}>Nome completo *</label>

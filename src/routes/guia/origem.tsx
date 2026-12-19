@@ -137,7 +137,7 @@ export function GuiaArticleLayout({
             <Link to={AUTHOR.path as any} className="font-semibold underline-offset-2 hover:underline">
               {AUTHOR.name}
             </Link>
-            , {AUTHOR.role.charAt(0).toLowerCase() + AUTHOR.role.slice(1)} há mais de 10 anos
+            , {AUTHOR.role.charAt(0).toLowerCase() + AUTHOR.role.slice(1)}
           </p>
         </div>
       </section>

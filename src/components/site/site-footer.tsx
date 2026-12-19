@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { whatsappHref } from "@/lib/mock-store";
 import { useSettingsQuery, EMPTY_SETTINGS } from "@/lib/hooks/use-settings";
 import { CookieBanner } from "@/components/site/cookie-banner";
+import { AUTHOR } from "@/lib/author";
+import { CRIATORIO } from "@/lib/criatorio";
 
 // Rodapé do visual novo (dez/2026): verde bem fechado, marca à esquerda e três
 // colunas — Site, Legal e Contato — com títulos em mostarda. A linha de baixo
@@ -37,8 +39,10 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="mt-4 max-w-[36ch]">
-              Portal especializado na Galinha Sertaneja Balão: conteúdos sobre criação e manejo, além de ovos férteis,
-              pintinhos, galinhas e reprodutores GSB.
+              Criação e seleção da Galinha Sertaneja Balão em Esmeraldas, Minas Gerais, desde {CRIATORIO.desde}.
+            </p>
+            <p className="mt-3 max-w-[36ch] text-[13px] opacity-80">
+              Site mantido pelo {CRIATORIO.nome}, responsável pelo conteúdo, pelo funcionamento e pelas vendas aqui anunciadas.
             </p>
           </div>
           <Coluna titulo="Site">
@@ -47,7 +51,7 @@ export function SiteFooter() {
             <li><Link to="/blog" className={linkCls}>Blog</Link></li>
             <li><Link to="/guia" className={linkCls}>Guia da GSB</Link></li>
             <li><Link to="/catalogo" className={linkCls}>Loja</Link></li>
-            <li><Link to="/autor/leonardo-reis" className={linkCls}>Autor: Leonardo Reis</Link></li>
+            <li><Link to={AUTHOR.path} className={linkCls}>Quem assina o conteúdo</Link></li>
           </Coluna>
           <Coluna titulo="Legal">
             <li><Link to="/privacidade" className={linkCls}>Privacidade e LGPD</Link></li>
@@ -65,21 +69,21 @@ export function SiteFooter() {
                 </a>
               </li>
             )}
-            {(instagram || s.youtube) && (
-              <li>
-                {instagram && (
-                  <a href={`https://instagram.com/${instagram}`} target="_blank" rel="noopener noreferrer" className={linkCls}>
-                    Instagram
-                  </a>
-                )}
-                {instagram && s.youtube && " · "}
-                {s.youtube && (
-                  <a href={s.youtube} target="_blank" rel="noopener noreferrer" className={linkCls}>
-                    YouTube
-                  </a>
-                )}
-              </li>
-            )}
+            <li className="flex flex-wrap gap-x-3 gap-y-1">
+              {instagram && (
+                <a href={`https://www.instagram.com/${instagram}/`} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                  Instagram
+                </a>
+              )}
+              <a href={CRIATORIO.tiktok} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                TikTok
+              </a>
+              {s.youtube && (
+                <a href={s.youtube} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                  YouTube
+                </a>
+              )}
+            </li>
             {s.email && (
               <li>
                 <a href={`mailto:${s.email}`} className={`break-all ${linkCls}`}>{s.email}</a>
@@ -91,7 +95,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-[50px] flex flex-wrap justify-between gap-x-[30px] gap-y-3 border-t border-white/10 pt-[22px] text-[13px] sm:pr-[76px]">
-          <span>© {new Date().getFullYear()} Galinha GSB · Todos os direitos reservados</span>
+          <span>© {new Date().getFullYear()} {CRIATORIO.nome} · Galinha GSB</span>
           <span>Aves domésticas (Gallus gallus domesticus). Não comercializamos fauna silvestre.</span>
           <p className="w-full text-[11.5px] leading-relaxed opacity-70">
             Este site pode conter links de afiliados, podendo gerar comissão em caso de compra. Fornecedores

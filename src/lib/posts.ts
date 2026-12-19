@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "./prisma";
 import { requireAdmin } from "./admin-auth";
 import { cached, invalidateAfter } from "./server-cache";
+import { fotoAtual } from "./criatorio";
 
 const POSTS_TTL = 2 * 60_000; // 2 min
 
@@ -46,7 +47,7 @@ function toPostDTO(p: any) {
     price: p.price ? Number(p.price) : undefined,
     inStock: p.inStock ?? true,
     status: p.status,
-    images: p.images.map((i: any) => i.url),
+    images: p.images.map((i: any) => fotoAtual(i.url)),
     createdAt: p.createdAt.toISOString(),
     faq: p.faqs.map((f: any) => ({ id: f.id, question: f.question, answer: f.answer ?? "" })),
   };

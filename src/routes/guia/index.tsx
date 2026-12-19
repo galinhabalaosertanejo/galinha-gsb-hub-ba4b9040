@@ -44,7 +44,7 @@ function GuiaIndexPage() {
       <PageHero
         eyebrow="Guia da GSB"
         title="Guia da Galinha Sertaneja Balão"
-        intro="Criação, manejo e características da raça em 8 temas — da origem histórica à seleção de reprodutores, escritos por quem cria a GSB."
+        intro="Criação, manejo e características da raça em 8 temas — da origem histórica à seleção de reprodutores, para quem cria ou quer criar a GSB."
       >
         <a href={PDF_URL} download="guia-completo-galinha-gsb-sertaneja-balao.pdf" className={`${btn.accent} gap-2 focus-visible:ring-accent-warm`}>
           <Download className="h-4 w-4" />
@@ -60,8 +60,8 @@ function GuiaIndexPage() {
         <div className="prose prose-neutral dark:prose-invert max-w-none">
           <h2 className="font-display text-2xl">O que você vai encontrar neste guia</h2>
           <p>
-            Este guia foi escrito e organizado por{" "}
-            <Link to={AUTHOR.path as any} className="font-semibold text-primary hover:underline">{AUTHOR.name}</Link>, criador da raça Sertaneja Balão há mais de 10 anos, a partir da experiência com o próprio plantel e da literatura técnica disponível. O objetivo é reunir em um único material informações claras, úteis e aprofundadas sobre a <strong>Galinha Sertaneja Balão (GSB)</strong> — tanto para quem está conhecendo a raça pela primeira vez quanto para criadores que desejam aprofundar seus conhecimentos sobre seleção, reprodução, manejo e características.
+            Este guia é publicado pelo{" "}
+            <Link to={AUTHOR.path as any} className="font-semibold text-primary hover:underline">{AUTHOR.name}</Link>, de Esmeraldas, Minas Gerais, e junta experiência de criação e a literatura técnica disponível. O objetivo é reunir em um único material informações claras, úteis e aprofundadas sobre a <strong>Galinha Sertaneja Balão (GSB)</strong> — tanto para quem está conhecendo a raça pela primeira vez quanto para criadores que desejam aprofundar seus conhecimentos sobre seleção, reprodução, manejo e características.
           </p>
           <p>
             O material é dividido em temas para facilitar a consulta. Aqui no site estão os 8 temas principais; clique no que mais te interessa. O PDF completo reúne os 15 capítulos, incluindo guia de compra, exposições, checklist e glossário.

@@ -1,32 +1,35 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/site-layout";
-import { SobrePage } from "@/components/sobre/SobrePage";
-import { SOBRE_REVIEW, sobreContent } from "@/content/sobre";
-import { buildSobreJsonLd, buildSobreMeta } from "@/content/sobre/seo";
+import { Institucional } from "@/components/criatorio/institucional";
+import { criatorioJsonLd } from "@/lib/criatorio";
+import { SITE_URL } from "@/lib/seo";
 
-/**
- * Rota /sobre — substitui a página "Sobre" atual mantendo a mesma URL
- * (não quebra links internos, sitemap nem o canonical já indexado).
- */
+const TITULO = "Institucional | GSB BH Criatório — Galinha GSB";
+const DESCRICAO =
+  "Conheça o GSB BH Criatório, em Esmeraldas, MG: plantel com nome, peso e linhagem, associado à ABRASB, com ave no pódio do 3º Encontro Nacional da GSB.";
+const IMAGEM = `${SITE_URL}/criatorio/visao-geral.jpg`;
+
+// canonical e og:url vêm do __root.tsx (iguais para todas as páginas).
 export const Route = createFileRoute("/sobre")({
-  head: () => {
-    const jsonLd = buildSobreJsonLd(sobreContent);
-    return {
-      // canonical e og:url vêm do __root.tsx (iguais para todas as páginas);
-      // repetir aqui gerava dois canonical no HTML.
-      meta: buildSobreMeta(sobreContent),
-      scripts: jsonLd ? [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }] : [],
-    };
-  },
-  component: SobreRoute,
-});
-
-function SobreRoute() {
-  // Neste projeto cabeçalho, rodapé e banner de cookies vêm do SiteLayout de
-  // cada página (não do __root.tsx) — sem ele a página saía sem menu nem rodapé.
-  return (
+  head: () => ({
+    meta: [
+      { title: TITULO },
+      { name: "description", content: DESCRICAO },
+      { property: "og:title", content: TITULO },
+      { property: "og:description", content: DESCRICAO },
+      { property: "og:type", content: "website" },
+      { property: "og:image", content: IMAGEM },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: TITULO },
+      { name: "twitter:description", content: DESCRICAO },
+      { name: "twitter:image", content: IMAGEM },
+    ],
+    links: [{ rel: "preload", href: "/criatorio/visao-geral.jpg", as: "image" }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(criatorioJsonLd(SITE_URL)) }],
+  }),
+  component: () => (
     <SiteLayout>
-      <SobrePage content={sobreContent} review={SOBRE_REVIEW} />
+      <Institucional />
     </SiteLayout>
-  );
-}
+  ),
+});

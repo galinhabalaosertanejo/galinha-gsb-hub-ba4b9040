@@ -52,8 +52,8 @@ export const Route = createFileRoute("/blog/$slug")({
       dateModified: post.updatedAt ?? post.createdAt,
       mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
       inLanguage: "pt-BR",
-      // Por ora todo o conteúdo é do Leonardo Reis (ver src/lib/author.ts).
-      author: { "@type": "Person", name: post.author?.name || AUTHOR.name, url: `${SITE_URL}${AUTHOR.path}` },
+      // O conteúdo é assinado pelo criatório (ver src/lib/author.ts).
+      author: { "@type": "Organization", name: post.author?.name || AUTHOR.name, url: `${SITE_URL}${AUTHOR.path}` },
       publisher: {
         "@type": "Organization",
         name: "Galinha GSB",
@@ -125,7 +125,7 @@ function BlogDetail() {
               )}
               <span className="text-left">
                 <span className="block text-sm font-semibold">Por {post.author?.name || AUTHOR.name}</span>
-                <span className="block text-xs text-primary-foreground/70">{AUTHOR.role} há mais de 10 anos</span>
+                <span className="block text-xs text-primary-foreground/70">{AUTHOR.role}</span>
               </span>
             </Link>
           </div>

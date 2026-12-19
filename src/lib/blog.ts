@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "./prisma";
 import { requireAdmin } from "./admin-auth";
 import { cached, invalidatePrefix } from "./server-cache";
+import { autorAtual, textoAtual } from "./criatorio";
 
 const BLOG_TTL = 2 * 60_000; // 2 min
 
@@ -37,12 +38,14 @@ function toBlogDTO(b: any) {
     title: b.title,
     slug: b.slug,
     excerpt: b.excerpt,
-    content: b.content,
+    content: textoAtual(b.content),
     coverImage: b.coverImage,
     published: b.published,
     adSlot: b.adSlot ?? "",
     authorId: b.authorId ?? null,
-    author: b.author ? { id: b.author.id, name: b.author.name, avatar: b.author.avatar ?? null, bio: b.author.bio ?? null } : null,
+    author: b.author
+      ? autorAtual({ id: b.author.id, name: b.author.name, avatar: b.author.avatar ?? null, bio: b.author.bio ?? null })
+      : null,
     likeCount: b._count?.likes ?? 0,
     createdAt: b.createdAt.toISOString(),
     updatedAt: b.updatedAt ? b.updatedAt.toISOString() : b.createdAt.toISOString(),
@@ -50,7 +53,7 @@ function toBlogDTO(b: any) {
     blocks: b.blocks.map((bl: any) => ({
       id: bl.id,
       type: bl.type.toLowerCase(),
-      text: bl.text ?? undefined,
+      text: bl.text ? textoAtual(bl.text) : undefined,
       image: bl.image ?? undefined,
     })),
   };
@@ -96,7 +99,7 @@ export const listPublishedBlogSummaries = createServerFn({ method: "GET" }).hand
       published: b.published,
       createdAt: b.createdAt.toISOString(),
       likeCount: b._count.likes,
-      author: b.author ? { name: b.author.name, avatar: b.author.avatar ?? null } : null,
+      author: b.author ? autorAtual({ name: b.author.name, avatar: b.author.avatar ?? null }) : null,
     }));
   }),
 );
