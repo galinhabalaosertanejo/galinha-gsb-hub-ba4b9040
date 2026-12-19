@@ -73,11 +73,33 @@ export function contatosAtuais<T extends Contatos>(s: T): T {
   return novo;
 }
 
-type ItemPlantel = { antiga: string; foto: string; unidade: string; texto: string; obs: string };
+/** "+55 31 98881-8555" → "(31) 98881-8555", como no pacote. */
+export function telefoneCurto(s: string): string {
+  const m = digitos(s).match(/^(?:55)?(\d{2})(\d{4,5})(\d{4})$/);
+  return m ? `(${m[1]}) ${m[2]}-${m[3]}` : s;
+}
+
+type ItemPlantel = {
+  /** Título do anúncio no painel e o nome mostrado na Loja. */
+  titulo: string;
+  nome: string;
+  /** Filtro da página inicial. */
+  grupo: string;
+  alt: string;
+  antiga: string; 
+  foto: string;
+  unidade: string;
+  texto: string;
+  obs: string;
+};
 
 /** Fotos e textos do plantel do GSB BH, por anúncio (slug). */
 export const PLANTEL: Record<string, ItemPlantel> = {
   "ovos-ferteis-duzia": {
+    titulo: "Ovos Férteis Dúzia",
+    nome: "Ovos férteis GSB",
+    grupo: "ovos",
+    alt: "Ovos férteis em bandejas",
     antiga: "1787062197909-ovos_gsb",
     foto: "/criatorio/h-ovos.jpg",
     unidade: "dúzia",
@@ -85,6 +107,10 @@ export const PLANTEL: Record<string, ItemPlantel> = {
     obs: "Produto biológico: a taxa de eclosão varia com transporte, armazenamento, temperatura, umidade e manejo da chocadeira.",
   },
   "pintinho-gsb": {
+    titulo: "Pintinho GSB",
+    nome: "Pintinho GSB",
+    grupo: "pintinhos",
+    alt: "Pintinhos GSB em caixa de papelão",
     antiga: "1787062284888-pintinho_gsb",
     foto: "/criatorio/ninhada-2023.jpg",
     unidade: "unidade",
@@ -92,6 +118,10 @@ export const PLANTEL: Record<string, ItemPlantel> = {
     obs: "Retirada ou envio combinados com o criatório, respeitando a documentação sanitária exigida para o trânsito.",
   },
   "galo-gsb": {
+    titulo: "Galo GSB",
+    nome: "Galo GSB reprodutor",
+    grupo: "reprodutores",
+    alt: "Galo GSB no terreiro do criatório",
     antiga: "1787062262224-galo_gsb",
     foto: "/criatorio/frango-agp.jpg",
     unidade: "unidade",
@@ -99,6 +129,10 @@ export const PLANTEL: Record<string, ItemPlantel> = {
     obs: "Machos adultos da raça chegam a 6 a 8 kg; o desenvolvimento continua até 1 a 2 anos.",
   },
   "galinha-gsb": {
+    titulo: "Galinha GSB",
+    nome: "Galinha GSB",
+    grupo: "galinhas",
+    alt: "Galinha GSB de plumagem pintada",
     antiga: "1787061108613-galinha_gsb",
     foto: "/criatorio/franga-mestre.jpg",
     unidade: "unidade",
@@ -106,6 +140,12 @@ export const PLANTEL: Record<string, ItemPlantel> = {
     obs: "Fêmeas adultas ficam na faixa de 4 a 6 kg e põem de 160 a 260 ovos por ano em boas condições.",
   },
 };
+
+/** Ordem da Loja: a do pacote; anúncios novos vão para o fim. */
+export function ordemDoPlantel(slug: string): number {
+  const i = Object.keys(PLANTEL).indexOf(slug);
+  return i < 0 ? Infinity : i;
+}
 
 /** Troca a ilustração antiga do anúncio pela foto do plantel do GSB BH. */
 export function fotoAtual(url: string): string {

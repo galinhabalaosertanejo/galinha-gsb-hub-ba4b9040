@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { SiteLayout } from "@/components/site/site-layout";
-import { useEfeitos } from "@/components/criatorio/efeitos";
 import { PaginaTopo } from "@/components/criatorio/pagina-topo";
 import type { LegalDoc } from "@/lib/legal-content";
 
@@ -21,23 +20,20 @@ const PAGINAS = [
 export function LegalMoldura({
   atual,
   titulo,
-  destaque,
   intro,
   indice,
   children,
 }: {
   atual: string;
   titulo: string;
-  destaque?: string;
   intro: ReactNode;
   indice: { id: string; label: string }[];
   children: ReactNode;
 }) {
-  const ref = useEfeitos<HTMLDivElement>();
   return (
-    <SiteLayout>
-      <div className="gsbbh" ref={ref}>
-        <PaginaTopo rotulo="Leis, privacidade e responsabilidade" titulo={titulo} destaque={destaque}>
+    <SiteLayout pacote>
+      <>
+        <PaginaTopo rotulo="Leis, privacidade e responsabilidade" titulo={titulo}>
           {intro}
         </PaginaTopo>
         <section className="secao" style={{ paddingTop: 60 }}>
@@ -59,7 +55,7 @@ export function LegalMoldura({
             </div>
           </div>
         </section>
-      </div>
+      </>
     </SiteLayout>
   );
 }

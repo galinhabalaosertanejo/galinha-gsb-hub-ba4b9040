@@ -1,13 +1,12 @@
 // Gráficos em SVG da página Institucional (pacote "Site GSB BH Criatório").
 // Cada função desenha dentro da caixa e anima quando ela dispara o evento "visto".
 
-/** Câmera lenta do pacote: acompanha --slow em styles/criatorio.css. */
-export const LENTO = 1.6;
+import { duracao } from "@/lib/lento";
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
-  export function animar(dur: number, cb: (k: number) => void, ease?: (t: number) => number) {
+export function animar(dur: number, cb: (k: number) => void, ease?: (t: number) => number) {
   const e = ease || easeOut;
-  const total = dur * LENTO;
+  const total = dur * duracao();
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { cb(1); return; }
   const t0 = performance.now();
   (function passo(t: number) {

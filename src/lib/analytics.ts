@@ -12,7 +12,7 @@
 export const GA_MEASUREMENT_ID: string =
   ((import.meta.env?.VITE_GA_MEASUREMENT_ID as string | undefined) || "").trim() || "G-PP22N9N3H6";
 
-/** Chave do banner de cookies. Valor = data ISO (aceitou) ou "denied" (recusou). */
+/** Escolha do aviso de cookies: data ISO (tudo), "denied" (só essenciais), "metricas" ou "publicidade". */
 export const CONSENT_KEY = "gsb-cookie-consent";
 
 type Gtag = (...args: unknown[]) => void;
@@ -22,8 +22,20 @@ const gtag: Gtag = (...args) => {
   w.gtag?.(...args);
 };
 
-const GRANTED = { analytics_storage: "granted", ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted" };
-const DENIED = { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" };
+/** O que a pessoa autorizou no aviso de cookies. */
+export type Consentimento = { metricas: boolean; publicidade: boolean };
+
+const sinais = (c: Consentimento) => {
+  const anuncio = c.publicidade ? "granted" : "denied";
+  return {
+    analytics_storage: c.metricas ? "granted" : "denied",
+    ad_storage: anuncio,
+    ad_user_data: anuncio,
+    ad_personalization: anuncio,
+  };
+};
+const GRANTED = sinais({ metricas: true, publicidade: true });
+const DENIED = sinais({ metricas: false, publicidade: false });
 
 /**
  * Script inline que roda no <head>: define o consentimento padrão (negado),
@@ -35,15 +47,21 @@ const DENIED = { analytics_storage: "denied", ad_storage: "denied", ad_user_data
 export function consentInitScript(id: string): string {
   return `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',${JSON.stringify({ ...DENIED, wait_for_update: 500 })});
-try{var c=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});if(c&&c!=='denied'){gtag('consent','update',${JSON.stringify(GRANTED)});}}catch(e){}
+try{var c=localStorage.getItem(${JSON.stringify(CONSENT_KEY)});if(c&&c!=='denied'){gtag('consent','update',c==='metricas'?${JSON.stringify(sinais({ metricas: true, publicidade: false }))}:c==='publicidade'?${JSON.stringify(sinais({ metricas: false, publicidade: true }))}:${JSON.stringify(GRANTED)});}}catch(e){}
 gtag('js',new Date());
 gtag('config',${JSON.stringify(id)},{send_page_view:false});
 (function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(${JSON.stringify(id)});document.head.appendChild(s);})();`;
 }
 
-/** Atualiza o consentimento quando o visitante clica no banner. */
-export function updateConsent(accepted: boolean) {
-  gtag("consent", "update", accepted ? GRANTED : DENIED);
+/** Guarda a escolha do aviso de cookies e avisa o Google na hora. */
+export function gravarConsentimento(c: Consentimento) {
+  const valor = c.metricas && c.publicidade ? new Date().toISOString() : c.metricas ? "metricas" : c.publicidade ? "publicidade" : "denied";
+  try {
+    localStorage.setItem(CONSENT_KEY, valor);
+  } catch {
+    /* vale só nesta visita */
+  }
+  gtag("consent", "update", sinais(c));
 }
 
 const isPrivatePath = (path: string) => path === "/admin" || path.startsWith("/admin/");

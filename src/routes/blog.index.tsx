@@ -1,18 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { SiteLayout } from "@/components/site/site-layout";
-import { AdSlot } from "@/components/site/ad-slot";
-import { BlogLikeButton } from "@/components/site/blog-like-button";
-import { CtaBand } from "@/components/site/page-kit";
-import { useEfeitos } from "@/components/criatorio/efeitos";
-import { PaginaTopo, atraso } from "@/components/criatorio/pagina-topo";
-import { useHydrated } from "@/hooks/use-hydrated";
+import { Palavras } from "@/components/criatorio/pagina-topo";
+import { Penas } from "@/components/criatorio/penas";
 import { listPublishedBlogSummaries } from "@/lib/blog";
-import { GUIA_CHAPTERS, TEMA_CURTO, chapterForPost } from "@/lib/guia-map";
-import { plainText } from "@/lib/seo";
+import { cartoesDoBlog, dataCurta } from "@/lib/criatorio-blog";
 
-// Blog — visual do pacote "Site GSB BH Criatório": destaque grande, filtros
-// sobre a borda do topo, busca e o bloco escuro do Guia da GSB.
+// Trazido do pacote "Site GSB BH Criatório" com os mesmos textos e classes
+// (estilo em styles/criatorio.css).
+// Os artigos vêm do painel: um artigo novo entra sozinho, em primeiro.
 
 const TITULO = "Blog do GSB BH Criatório | Manejo, reprodução e saúde da Sertaneja Balão";
 const DESCRICAO =
@@ -43,138 +39,86 @@ export const Route = createFileRoute("/blog/")({
   component: Blog,
 });
 
-/** Linha de apoio de cada capítulo do Guia, pelo número do capítulo. */
-const RESUMO_GUIA: Record<number, string> = {
-  1: "Baixa Grande e a formação da raça",
-  2: "Padrão morfológico e dimorfismo",
-  3: "Cores e padrões da GSB",
-  4: "Três rodadas de avaliação",
-  5: "Fertilidade e incubação",
-  6: "Aquecimento e desenvolvimento",
-  7: "Instalações, ração e consumo por fase",
-  8: "Vacinas, quarentena e prevenção",
-};
-
 const semAcento = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-const temaDe = (slug: string) => chapterForPost(slug)?.num ?? 0;
-
-function Meta({ slug, iso }: { slug: string; iso: string }) {
-  const hydrated = useHydrated();
-  return (
-    <div className="meta">
-      <span className="cat">{TEMA_CURTO[temaDe(slug)] ?? "Blog"}</span>
-      {hydrated && (
-        <time dateTime={iso}>
-          {new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" }).replace(/\.| de/g, "")}
-        </time>
-      )}
-    </div>
-  );
-}
 
 function Blog() {
   const { posts } = Route.useLoaderData();
-  const [tema, setTema] = useState(0);
+  const [tema, setTema] = useState("Todos");
   const [busca, setBusca] = useState("");
-  const ref = useEfeitos<HTMLDivElement>();
-  const temas = [...new Set(posts.map((p) => temaDe(p.slug)).filter(Boolean))].sort((a, b) => a - b);
+  const cartoes = cartoesDoBlog(posts);
+  const temas = ["Todos", ...new Set(cartoes.map((p) => p.tema))];
   const termo = semAcento(busca.trim());
-  const visiveis = posts.filter(
-    (p) =>
-      (tema === 0 || temaDe(p.slug) === tema) &&
-      (!termo || semAcento(`${plainText(p.title)} ${plainText(p.excerpt)}`).includes(termo)),
-  );
-  // O destaque só aparece sem busca: com busca, todos os achados têm o mesmo peso.
-  const destaque = termo ? undefined : visiveis[0];
-  const lista = destaque ? visiveis.slice(1) : visiveis;
+  const combina = (p: (typeof cartoes)[number]) =>
+    (tema === "Todos" || p.tema === tema) && (!termo || semAcento(`${p.titulo} ${p.resumo}`).includes(termo));
+  const [destaque, ...outros] = cartoes;
+  const lista = outros.filter(combina);
 
   return (
-    <SiteLayout>
-      <div className="gsbbh" ref={ref}>
-        <PaginaTopo rotulo="Blog e Guia da GSB" titulo="Conteúdo sobre a GSB," destaque="escrito com fonte.">
-          Manejo, reprodução, saúde e seleção da Sertaneja Balão. Os artigos separam relato de criador de recomendação técnica.
-        </PaginaTopo>
-
-        <section className="secao" style={{ paddingTop: 0 }}>
-          <div className="wrap">
-            <div className="filtros" role="group" aria-label="Filtrar artigos por tema">
-              {[0, ...temas].map((n) => (
-                <button key={n} type="button" className="chip" aria-pressed={tema === n} onClick={() => setTema(n)}>
-                  {n === 0 ? "Todos" : TEMA_CURTO[n]}
-                </button>
-              ))}
-              <label className="busca">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="M20 20l-3.5-3.5" />
-                </svg>
-                <input type="search" placeholder="Buscar artigo" aria-label="Buscar artigo" value={busca} onChange={(e) => setBusca(e.target.value)} />
-              </label>
-            </div>
-
-            {destaque && (
-              <Link to="/blog/$slug" params={{ slug: destaque.slug }} className="destaque">
-                <div className="foto">{destaque.coverImage && <img src={destaque.coverImage} alt="" fetchPriority="high" />}</div>
+    <SiteLayout pacote>
+      <section className="pagina-topo">
+        <Penas leve />
+        <div className="wrap">
+          <span className="eyebrow">Blog e Guia da GSB</span>
+          <h1><Palavras texto="Conteúdo sobre a GSB," destaque="escrito com fonte." /></h1>
+          <p className="lead">Manejo, reprodução, saúde e seleção da Sertaneja Balão. Cada artigo indica referências técnicas e separa relato de criador de recomendação técnica.</p>
+        </div>
+      </section>
+      <section className="secao" style={{ paddingTop: 0 }}>
+        <div className="wrap">
+          <div className="filtros" role="toolbar" aria-label="Filtrar artigos por tema">
+            {temas.map((t) => (
+              <button key={t} className="chip" type="button" aria-pressed={t === tema} onClick={() => setTema(t)}>{t}</button>
+            ))}
+            <label className="busca">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+              <input type="search" placeholder="Buscar artigo" aria-label="Buscar artigo" value={busca} onChange={(e) => setBusca(e.target.value)} />
+            </label>
+          </div>
+          {destaque && combina(destaque) && (
+            <Link to="/blog/$slug" params={{ slug: destaque.slug }} className="destaque" id="destaque">
+              <div className="foto"><img src={destaque.foto} alt="" /></div>
+              <div className="txt">
+                <div className="meta"><span className="cat">{destaque.tema}</span><span>{dataCurta(destaque.data)}</span>{destaque.min && <span>{destaque.min} min de leitura</span>}</div>
+                <h2>{destaque.titulo}</h2>
+                <p className="lead" style={{ fontSize: "16px" }}>{destaque.resumo}</p>
+                <span className="btn mata" style={{ justifySelf: "start" }}>Ler artigo</span>
+              </div>
+            </Link>
+          )}
+          <div className="posts" id="posts" aria-live="polite">
+            {!lista.length && <p className="vazio">Nenhum artigo encontrado com esse filtro.</p>}
+            {lista.map((p, i) => (
+              <Link key={p.slug} to="/blog/$slug" params={{ slug: p.slug }} className="post" data-reveal style={{ "--d": i % 3 } as CSSProperties}>
+                <div className="foto"><img src={p.foto} alt="" loading="lazy" /></div>
                 <div className="txt">
-                  <Meta slug={destaque.slug} iso={destaque.createdAt} />
-                  <h2>{plainText(destaque.title)}</h2>
-                  {destaque.excerpt && <p className="lead" style={{ fontSize: 16 }}>{plainText(destaque.excerpt)}</p>}
-                  <span className="btn mata" style={{ justifySelf: "start" }}>Ler artigo</span>
+                  <div className="meta"><span className="cat">{p.tema}</span><span>{dataCurta(p.data)}</span>{p.min && <span>{p.min} min</span>}</div>
+                  <h3>{p.titulo}</h3>
+                  <p>{p.resumo}</p>
                 </div>
               </Link>
-            )}
-
-            <AdSlot slot="blog" label="Espaço publicitário" className="mb-10" placeholder={null} />
-
-            <div className="posts" aria-live="polite">
-              {lista.map((p) => (
-                <article key={p.id} className="post">
-                  <Link to="/blog/$slug" params={{ slug: p.slug }} className="foto" tabIndex={-1} aria-hidden="true">
-                    {p.coverImage && <img src={p.coverImage} alt="" loading="lazy" decoding="async" />}
-                  </Link>
-                  <div className="txt">
-                    <Meta slug={p.slug} iso={p.createdAt} />
-                    <h3><Link to="/blog/$slug" params={{ slug: p.slug }}>{plainText(p.title)}</Link></h3>
-                    <p>{plainText(p.excerpt)}</p>
-                    <div><BlogLikeButton postId={p.id} initialCount={p.likeCount} /></div>
-                  </div>
-                </article>
-              ))}
-              {visiveis.length === 0 && (
-                <p className="vazio">{posts.length ? "Nenhum artigo encontrado com esse filtro." : "Nenhum artigo publicado ainda."}</p>
-              )}
-            </div>
+            ))}
           </div>
-        </section>
-
-        <section className="secao escura">
-          <div className="wrap">
-            <div className="cabeca">
-              <span className="eyebrow" data-reveal>Guia da GSB</span>
-              <h2 data-reveal style={atraso(1)}>Oito capítulos, do ovo à seleção.</h2>
-              <p className="lead" data-reveal style={atraso(2)}>
-                O guia é a página-pilar de cada assunto. Os artigos do blog aprofundam cada ponto.{" "}
-                <Link to="/guia" style={{ textDecoration: "underline" }}>Abrir o guia completo</Link>
-              </p>
-            </div>
-            <div className="guia">
-              {GUIA_CHAPTERS.map((c, i) => (
-                <Link key={c.to} to={c.to as "/"} data-reveal style={atraso((i % 4) + 1)}>
-                  <small>CAPÍTULO {c.num}</small>
-                  <b>{TEMA_CURTO[c.num]}</b>
-                  <span>{RESUMO_GUIA[c.num]}</span>
-                </Link>
-              ))}
-            </div>
+        </div>
+      </section>
+      <section className="secao escura">
+        <div className="wrap">
+          <div className="cabeca">
+            <span className="eyebrow" data-reveal>Guia da GSB</span>
+            <h2 data-reveal style={{ "--d": 1 } as CSSProperties}>Oito capítulos, do ovo à seleção.</h2>
+            <p className="lead" data-reveal style={{ "--d": 2 } as CSSProperties}>O guia é a página-pilar de cada assunto. Os artigos do blog aprofundam cada ponto.</p>
           </div>
-        </section>
-      </div>
-
-      <CtaBand
-        title="Ficou com alguma dúvida?"
-        text="Mande sua pergunta ao criatório: ela pode virar o próximo artigo do blog."
-        message="Olá! Li o blog do site e tenho uma dúvida sobre a Sertaneja Balão."
-      />
+          <div className="guia">
+            <Link to="/guia/origem" data-reveal style={{ "--d": 1 } as CSSProperties}><small>CAPÍTULO 1</small><b>Origem</b><span>Baixa Grande e a formação da raça</span></Link>
+            <Link to="/guia/caracteristicas" data-reveal style={{ "--d": 2 } as CSSProperties}><small>CAPÍTULO 2</small><b>Características</b><span>Padrão morfológico e dimorfismo</span></Link>
+            <Link to="/guia/plumagem" data-reveal style={{ "--d": 3 } as CSSProperties}><small>CAPÍTULO 3</small><b>Plumagem</b><span>Cores e padrões da GSB</span></Link>
+            <Link to="/guia/alimentacao" data-reveal style={{ "--d": 4 } as CSSProperties}><small>CAPÍTULO 4</small><b>Alimentação</b><span>Ração e consumo por fase</span></Link>
+            <Link to="/guia/reproducao" data-reveal style={{ "--d": 1 } as CSSProperties}><small>CAPÍTULO 5</small><b>Reprodução</b><span>Fertilidade e incubação</span></Link>
+            <Link to="/guia/pintinhos" data-reveal style={{ "--d": 2 } as CSSProperties}><small>CAPÍTULO 6</small><b>Pintinhos</b><span>Aquecimento e desenvolvimento</span></Link>
+            <Link to="/guia/selecao" data-reveal style={{ "--d": 3 } as CSSProperties}><small>CAPÍTULO 7</small><b>Seleção</b><span>Três rodadas de avaliação</span></Link>
+            <Link to="/guia/sanidade" data-reveal style={{ "--d": 4 } as CSSProperties}><small>CAPÍTULO 8</small><b>Sanidade</b><span>Vacinas, quarentena e prevenção</span></Link>
+          </div>
+        </div>
+      </section>
     </SiteLayout>
   );
 }

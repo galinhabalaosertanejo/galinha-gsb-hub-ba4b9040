@@ -1,53 +1,30 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Penas } from "./penas";
 
-// Peças comuns das páginas com o visual do GSB BH (sempre dentro de .gsbbh).
-
-/** Título que entra palavra por palavra. É só CSS: sem JavaScript também aparece. */
-export function Palavras({ texto, inicio = 0 }: { texto: string; inicio?: number }) {
-  return (
-    <>
-      {texto.split(" ").map((p, i) => (
-        <span key={i}>
-          <span className="palavra in" style={{ animationDelay: `${0.25 + (inicio + i) * 0.11}s` }}>
-            {p}
-          </span>{" "}
-        </span>
-      ))}
-    </>
-  );
+/** Título que entra palavra por palavra; `destaque` é o trecho em dourado. */
+export function Palavras({ texto, destaque }: { texto: string; destaque?: string }) {
+  const palavras = [
+    ...texto.split(" ").map((t) => ({ t, Tag: "span" as const })),
+    ...(destaque?.split(" ") ?? []).map((t) => ({ t, Tag: "em" as const })),
+  ];
+  return palavras.map(({ t, Tag }, i) => (
+    <span key={i} style={{ display: "contents" }}>
+      {i > 0 && " "}
+      <Tag className="palavra in" style={{ animationDelay: `calc(${(0.25 + i * 0.16).toFixed(2)}s * var(--slow))` }}>{t}</Tag>
+    </span>
+  ));
 }
 
-/** Topo verde com penas caindo; `destaque` é o trecho em itálico do título. */
-export function PaginaTopo({
-  rotulo,
-  titulo,
-  destaque,
-  children,
-}: {
-  rotulo: string;
-  titulo: string;
-  destaque?: string;
-  children?: ReactNode;
-}) {
+/** Topo verde com penas caindo. */
+export function PaginaTopo({ rotulo, titulo, children }: { rotulo: string; titulo: string; children?: ReactNode }) {
   return (
     <section className="pagina-topo">
       <Penas leve />
       <div className="wrap">
         <span className="eyebrow">{rotulo}</span>
-        <h1>
-          <Palavras texto={titulo} />
-          {destaque && (
-            <em>
-              <Palavras texto={destaque} inicio={titulo.split(" ").length} />
-            </em>
-          )}
-        </h1>
+        <h1><Palavras texto={titulo} /></h1>
         {children && <div className="lead">{children}</div>}
       </div>
     </section>
   );
 }
-
-/** Atraso do efeito de aparecer ao rolar (usado com data-reveal). */
-export const atraso = (d: number) => ({ "--d": d }) as CSSProperties;

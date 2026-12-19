@@ -1,20 +1,19 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState, type CSSProperties, type MouseEvent } from "react";
 import { SiteLayout } from "@/components/site/site-layout";
 import { useWhatsapp } from "@/components/site/page-kit";
-import { useEfeitos } from "@/components/criatorio/efeitos";
-import { PaginaTopo, atraso } from "@/components/criatorio/pagina-topo";
-import { useHydrated } from "@/hooks/use-hydrated";
+import { Palavras } from "@/components/criatorio/pagina-topo";
+import { Penas } from "@/components/criatorio/penas";
 import { listPosts } from "@/lib/posts";
 import { listCategories } from "@/lib/categories";
-import { PLANTEL, ehFotoDoPlantel } from "@/lib/criatorio";
-import { formatBRL } from "@/lib/format";
+import { PLANTEL, ordemDoPlantel } from "@/lib/criatorio";
+import { trackEvent } from "@/lib/analytics";
 import { plainText, truncate } from "@/lib/seo";
-import { cartTotal, useShop } from "@/lib/shop-store";
 
-// Loja — visual do pacote "Site GSB BH Criatório": cartões grandes com
-// quantidade e a lista de reserva ao lado. A lista é o mesmo carrinho do site
-// (useShop), então vale também em /carrinho; o envio abre o WhatsApp.
+// Trazido do pacote "Site GSB BH Criatório" com os mesmos textos e classes
+// (estilo em styles/criatorio.css).
+// Preço, situação e anúncios novos vêm do painel; os textos
+// e fotos das aves do plantel, de src/lib/criatorio.ts.
 
 type CatalogSearch = { q?: string; cat?: string };
 
@@ -56,232 +55,162 @@ export const Route = createFileRoute("/catalogo/")({
   component: Loja,
 });
 
-const GARANTIAS = [
-  { t: "Procedência conhecida", d: "Aves do plantel do GSB BH, com baia, lote e origem registrados." },
-  { t: "Embalagem adequada", d: "Ovos em embalagem para transporte e aves com conforto, ventilação e água." },
-  { t: "Documentação sanitária", d: "Trânsito de aves e ovos férteis com a GTA quando exigida pelo serviço veterinário estadual." },
-  { t: "Suporte depois da entrega", d: "Orientação sobre aquecimento, alimentação e saúde com o próprio criatório." },
-];
+const reais = (v: number) =>
+  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: Number.isInteger(v) ? 0 : 2 });
 
-const DUVIDAS = [
-  {
-    p: "Os ovos férteis têm garantia de nascimento?",
-    r: "Não existe garantia de 100% de eclosão. Por ser um produto biológico, a taxa varia com o transporte, o armazenamento, a temperatura, a umidade, a chocadeira e o manejo depois do recebimento. O criatório orienta cada etapa para você ter o melhor resultado.",
-  },
-  {
-    p: "Vocês enviam aves vivas?",
-    r: "Envio e retirada são combinados caso a caso, sempre com transporte que respeite o bem-estar das aves e com a documentação sanitária exigida para o trânsito entre municípios e estados.",
-  },
-  {
-    p: "Preciso de autorização do IBAMA para criar GSB?",
-    r: "Não. A galinha é espécie doméstica, fora da competência de autorização do IBAMA, que cuida da fauna silvestre. A criação segue as normas de defesa sanitária animal do MAPA e do órgão estadual, e as regras do seu município para criação em área urbana.",
-  },
-  {
-    p: "Como funciona o pagamento?",
-    r: "As condições são combinadas diretamente com o criatório na confirmação da reserva. Este site não processa pagamentos nem guarda dados de cartão.",
-  },
-  {
-    p: "E se o item estiver esgotado?",
-    r: "Peça pelo WhatsApp para entrar na lista de aviso. Quando houver nova ninhada, o criatório entra em contato.",
-  },
-];
-
-const ENTREGAS = ["Retirada no criatório, em Esmeraldas, MG", "Envio combinado com o criatório"];
-const MAXIMO = 50;
-
-type Produto = Awaited<ReturnType<typeof listPosts>>[number];
-
-function CartaoProduto({ p, categoria, quantidade }: { p: Produto; categoria: string; quantidade: number }) {
+function Loja() {
+  const { posts, categories } = Route.useLoaderData();
   const { href } = useWhatsapp();
-  const addToCart = useShop((s) => s.addToCart);
-  const updateQuantity = useShop((s) => s.updateQuantity);
-  const nome = plainText(p.title);
-  const esgotado = !p.inStock || p.status === "SOLD";
-  const ficha = PLANTEL[p.slug];
-  const mudar = (q: number) => {
-    if (q > MAXIMO) return;
-    if (quantidade === 0 && q > 0) addToCart({ ...p, title: nome }, q);
-    else updateQuantity(p.id, q);
-  };
-  return (
-    <article className="produto">
-      <Link to="/catalogo/$slug" params={{ slug: p.slug }} className="foto" aria-label={`Ver ${nome}`}>
-        <span className="disp" style={esgotado ? { background: "rgba(29, 26, 20, 0.8)" } : undefined}>
-          {esgotado ? "Esgotado" : "Sob consulta"}
-        </span>
-        <img src={p.images[0]} alt="" loading="lazy" decoding="async" style={ehFotoDoPlantel(p.images[0]) ? undefined : { objectFit: "contain", padding: 16 }} />
-      </Link>
-      <div className="txt">
-        {categoria && <span className="cat" style={{ justifySelf: "start" }}>{categoria}</span>}
-        <h3>
-          <Link to="/catalogo/$slug" params={{ slug: p.slug }}>{nome}</Link>
-        </h3>
-        {p.price ? (
-          <div className="preco">
-            {formatBRL(p.price)} {ficha && <small>por {ficha.unidade}</small>}
-          </div>
-        ) : null}
-        <p>{ficha?.texto ?? truncate(plainText(p.description), 150)}</p>
-        {ficha && <p className="obs">{ficha.obs}</p>}
-        {esgotado ? (
-          <a className="btn mata" style={{ justifySelf: "start" }} href={href(`Olá! Gostaria de ser avisado quando houver reposição de: ${nome}`)} target="_blank" rel="noopener noreferrer">
-            Avise-me
-          </a>
-        ) : (
-          <div className="qtd" role="group" aria-label={`Quantidade de ${nome}`}>
-            <button type="button" aria-label="Diminuir" disabled={quantidade === 0} onClick={() => mudar(quantidade - 1)}>−</button>
-            <output aria-live="polite">{quantidade}</output>
-            <button type="button" aria-label="Aumentar" disabled={quantidade >= MAXIMO} onClick={() => mudar(quantidade + 1)}>+</button>
-          </div>
-        )}
-      </div>
-    </article>
-  );
-}
-
-function ListaReserva() {
-  const hydrated = useHydrated();
-  const salvo = useShop((s) => s.cart);
-  const itens = hydrated ? salvo : [];
-  const { href } = useWhatsapp();
-  const [entrega, setEntrega] = useState(ENTREGAS[0]);
+  const [qtd, setQtd] = useState<Record<string, number>>({});
+  const [entrega, setEntrega] = useState("Retirada no criatório, em Esmeraldas, MG");
   const [cidade, setCidade] = useState("");
-  const total = cartTotal(itens);
-  const vazio = itens.length === 0;
+
+  const produtos = posts
+    .filter((p) => p.status !== "DRAFT")
+    .sort((a, b) => ordemDoPlantel(a.slug) - ordemDoPlantel(b.slug))
+    .map((p) => {
+      const ave = PLANTEL[p.slug];
+      const titulo = plainText(p.title);
+      return {
+        id: p.id,
+        nome: ave && titulo === ave.titulo ? ave.nome : titulo,
+        categoria: categories.find((c) => c.id === p.category)?.label ?? "",
+        preco: p.price ?? 0,
+        foto: p.images[0],
+        unidade: ave?.unidade ?? "unidade",
+        texto: ave?.texto ?? truncate(plainText(p.description), 140),
+        obs: ave?.obs,
+        esgotado: p.status === "SOLD" || p.inStock === false,
+      };
+    });
+  const mudar = (id: string, n: number) => setQtd((q) => ({ ...q, [id]: Math.max(0, Math.min(50, (q[id] ?? 0) + n)) }));
+
+  const itens = produtos.filter((p) => qtd[p.id]);
+  const total = itens.reduce((s, p) => s + qtd[p.id] * p.preco, 0);
   const mensagem = [
     "Olá! Quero reservar pelo site do GSB BH Criatório:",
-    ...itens.map((i) => `• ${i.quantity} × ${plainText(i.title)} (${formatBRL(i.price)} cada)`),
-    `Total estimado: ${formatBRL(total)}`,
+    ...itens.map((p) => `• ${qtd[p.id]} × ${p.nome} (${reais(p.preco)} por ${p.unidade})`),
+    `Total estimado: ${reais(total)}`,
     `Recebimento: ${entrega}`,
     ...(cidade.trim() ? [`Cidade: ${cidade.trim()}`] : []),
   ].join("\n");
-  return (
-    <aside className="reserva" aria-labelledby="t-reserva">
-      <h3 id="t-reserva">Sua lista de reserva</h3>
-      <ul>
-        {vazio && <li><span>Nenhum item ainda</span></li>}
-        {itens.map((i) => (
-          <li key={i.postId}>
-            <span>{i.quantity} × {plainText(i.title)}</span>
-            <b>{formatBRL(i.price * i.quantity)}</b>
-          </li>
-        ))}
-      </ul>
-      <div className="total"><span>Total estimado</span><b>{formatBRL(total)}</b></div>
-      <label>
-        Como prefere receber?
-        <select value={entrega} onChange={(e) => setEntrega(e.target.value)}>
-          {ENTREGAS.map((x) => <option key={x}>{x}</option>)}
-        </select>
-      </label>
-      <label>
-        Sua cidade e estado
-        <input type="text" value={cidade} onChange={(e) => setCidade(e.target.value)} placeholder="Ex.: Belo Horizonte, MG" autoComplete="address-level2" />
-      </label>
-      {vazio ? (
-        <button type="button" className="btn zap" aria-disabled="true" disabled>Reservar pelo WhatsApp</button>
-      ) : (
-        <a className="btn zap" href={href(mensagem)} target="_blank" rel="noopener noreferrer">Reservar pelo WhatsApp</a>
-      )}
-      <p className="aviso">
-        Preços e disponibilidade são confirmados na conversa, e a reserva só vale depois da confirmação do criatório. As fotos são
-        do plantel do GSB BH e têm caráter ilustrativo. A lista fica guardada só no seu navegador; ao enviar, você abre uma
-        conversa no WhatsApp com os dados acima.
-      </p>
-    </aside>
-  );
-}
-
-function Loja() {
-  const { posts: todos, categories } = Route.useLoaderData();
-  const { q, cat: catParam } = Route.useSearch();
-  const navigate = useNavigate();
-  const hydrated = useHydrated();
-  const cart = useShop((s) => s.cart);
-  const ref = useEfeitos<HTMLDivElement>();
-  const cat = catParam ?? "ALL";
-  const mudarBusca = (patch: CatalogSearch) =>
-    navigate({ to: "/catalogo", search: { q, cat: catParam, ...patch }, resetScroll: false });
-  const rotulo = (id: string) => categories.find((c) => c.id === id)?.label ?? "";
-  const termo = (q ?? "").trim().toLowerCase();
-  const produtos = todos.filter(
-    (p) =>
-      p.status !== "DRAFT" &&
-      (cat === "ALL" || p.category === cat) &&
-      (!termo || `${p.title} ${p.description} ${rotulo(p.category)}`.toLowerCase().includes(termo)),
-  );
-  const quantidade = (id: string) => (hydrated ? (cart.find((i) => i.postId === id)?.quantity ?? 0) : 0);
+  const enviar = (e: MouseEvent) => {
+    if (!itens.length) return e.preventDefault();
+    trackEvent("contact_click", { method: "whatsapp", link_location: "lista_de_reserva" });
+  };
 
   return (
-    <SiteLayout>
-      <div className="gsbbh" ref={ref}>
-        <PaginaTopo rotulo="Loja do plantel" titulo="Genética GSB" destaque="direto do criatório.">
-          Ovos férteis, pintinhos, galinhas e reprodutores do plantel do GSB BH. Monte sua lista de reserva e confirme no WhatsApp
-          com o criatório: disponibilidade, envio ou retirada e documentação.
-        </PaginaTopo>
-
-        <section className="secao" style={{ paddingTop: 0 }}>
-          <div className="wrap">
-            <div className="filtros" role="group" aria-label="Filtrar por categoria">
-              {[{ id: "ALL", label: "Todos" }, ...categories].map((c) => (
-                <button key={c.id} type="button" className="chip" aria-pressed={cat === c.id} onClick={() => mudarBusca({ cat: c.id === "ALL" ? undefined : c.id })}>
-                  {c.label}
-                </button>
+    <SiteLayout pacote>
+      <section className="pagina-topo">
+        <Penas leve />
+        <div className="wrap">
+          <span className="eyebrow">Loja do plantel</span>
+          <h1><Palavras texto="Genética GSB" destaque="direto do criatório." /></h1>
+          <p className="lead">Ovos férteis, pintinhos, galinhas e reprodutores do plantel do GSB BH. Monte sua lista de reserva e confirme no WhatsApp com o criatório: disponibilidade, envio ou retirada e documentação.</p>
+        </div>
+      </section>
+      <section className="secao" style={{ paddingTop: "60px" }}>
+        <div className="wrap loja">
+          <div className="produtos" id="produtos">
+            {produtos.map((p, i) => (
+              <article key={p.id} className="produto" data-reveal style={{ "--d": i } as CSSProperties}>
+                <div className="foto">
+                  <span className="disp">{p.esgotado ? "Esgotado" : "Sob consulta"}</span>
+                  <img src={p.foto} alt={p.nome} loading="lazy" />
+                </div>
+                <div className="txt">
+                  <span className="cat" style={{ justifySelf: "start" }}>{p.categoria}</span>
+                  <h3>{p.nome}</h3>
+                  <div className="preco">{p.preco ? reais(p.preco) : "Sob consulta"} <small>por {p.unidade}</small></div>
+                  <p>{p.texto}</p>
+                  {p.obs && <p className="obs">{p.obs}</p>}
+                  <div className="qtd" role="group" aria-label={`Quantidade de ${p.nome}`}>
+                    <button type="button" aria-label="Diminuir" onClick={() => mudar(p.id, -1)}>−</button>
+                    <output aria-live="polite">{qtd[p.id] ?? 0}</output>
+                    <button type="button" aria-label="Aumentar" onClick={() => mudar(p.id, 1)}>+</button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <aside className="reserva" aria-labelledby="t-reserva">
+            <h3 id="t-reserva">Sua lista de reserva</h3>
+            <ul id="itens">
+              {itens.map((p) => (
+                <li key={p.id}><span>{qtd[p.id]} × {p.nome}</span><b>{reais(qtd[p.id] * p.preco)}</b></li>
               ))}
+              {!itens.length && <li><span>Nenhum item ainda</span></li>}
+            </ul>
+            <div className="total">
+              <span>Total estimado</span>
+              <b id="total">{reais(total)}</b>
             </div>
-            {q && (
-              <p style={{ marginBottom: 24 }}>
-                Resultados para <b>“{q}”</b> ·{" "}
-                <button type="button" onClick={() => mudarBusca({ q: undefined })} style={{ textDecoration: "underline", fontWeight: 600 }}>
-                  limpar busca
-                </button>
-              </p>
-            )}
-            <div className="loja">
-              <div className="produtos">
-                {produtos.map((p) => (
-                  <CartaoProduto key={p.id} p={p} categoria={rotulo(p.category)} quantidade={quantidade(p.id)} />
-                ))}
-                {produtos.length === 0 && (
-                  <p className="vazio">{q ? "Nenhum item encontrado para essa busca." : "Nenhum item nesta categoria no momento."}</p>
-                )}
-              </div>
-              <ListaReserva />
+            <label>Como prefere receber? <select id="entrega" value={entrega} onChange={(e) => setEntrega(e.target.value)}>
+  <option>Retirada no criatório, em Esmeraldas, MG</option>
+  <option>Envio combinado com o criatório</option>
+</select></label>
+            <label>Sua cidade e estado <input id="cidade" value={cidade} onChange={(e) => setCidade(e.target.value)} type="text" placeholder="Ex.: Belo Horizonte, MG" autoComplete="address-level2" /></label>
+            <a className="btn zap" id="enviar" href={href(mensagem)} target="_blank" rel="noopener" aria-disabled={!itens.length} onClick={enviar}>Reservar pelo WhatsApp</a>
+            <p className="aviso">Preços e disponibilidade são confirmados na conversa, e a reserva só vale depois da confirmação do criatório. As fotos são do plantel do GSB BH e têm caráter ilustrativo. Ao enviar, você abre uma conversa no WhatsApp com os dados acima; nada fica salvo neste site (LGPD, art. 7º, V).</p>
+          </aside>
+        </div>
+      </section>
+      <section className="secao papel">
+        <div className="wrap">
+          <div className="cabeca">
+            <span className="eyebrow" data-reveal>Antes de comprar</span>
+            <h2 data-reveal style={{ "--d": 1 } as CSSProperties}>Transparência em cada etapa.</h2>
+          </div>
+          <div className="garantias" style={{ marginTop: 0 }}>
+            <div data-reveal style={{ "--d": 1 } as CSSProperties}>
+              <b>Procedência conhecida</b>
+              <span>Aves do plantel do GSB BH, com baia, lote e origem registrados.</span>
+            </div>
+            <div data-reveal style={{ "--d": 2 } as CSSProperties}>
+              <b>Embalagem adequada</b>
+              <span>Ovos em embalagem para transporte e aves com conforto, ventilação e água.</span>
+            </div>
+            <div data-reveal style={{ "--d": 3 } as CSSProperties}>
+              <b>Documentação sanitária</b>
+              <span>Trânsito de aves e ovos férteis com a GTA quando exigida pelo serviço veterinário estadual.</span>
+            </div>
+            <div data-reveal style={{ "--d": 4 } as CSSProperties}>
+              <b>Suporte depois da entrega</b>
+              <span>Orientação sobre aquecimento, alimentação e saúde com o próprio criatório.</span>
             </div>
           </div>
-        </section>
-
-        <section className="secao papel">
-          <div className="wrap">
-            <div className="cabeca">
-              <span className="eyebrow" data-reveal>Antes de comprar</span>
-              <h2 data-reveal style={atraso(1)}>Transparência em cada etapa.</h2>
-            </div>
-            <div className="garantias" style={{ marginTop: 0 }}>
-              {GARANTIAS.map((g, i) => (
-                <div key={g.t} data-reveal style={atraso(i + 1)}><b>{g.t}</b><span>{g.d}</span></div>
-              ))}
-            </div>
+        </div>
+      </section>
+      <section className="secao">
+        <div className="wrap">
+          <div className="cabeca">
+            <span className="eyebrow" data-reveal>Dúvidas frequentes</span>
+            <h2 data-reveal style={{ "--d": 1 } as CSSProperties}>Perguntas sobre a reserva.</h2>
           </div>
-        </section>
-
-        <section className="secao">
-          <div className="wrap">
-            <div className="cabeca">
-              <span className="eyebrow" data-reveal>Dúvidas frequentes</span>
-              <h2 data-reveal style={atraso(1)}>Perguntas sobre a reserva.</h2>
-            </div>
-            <div className="faq">
-              {DUVIDAS.map((d, i) => (
-                <details key={d.p} data-reveal style={atraso(i)}>
-                  <summary>{d.p}</summary>
-                  <p>{d.r}</p>
-                </details>
-              ))}
-            </div>
+          <div className="faq">
+            <details data-reveal>
+              <summary>Os ovos férteis têm garantia de nascimento?</summary>
+              <p>Não existe garantia de 100% de eclosão. Por ser um produto biológico, a taxa varia com o transporte, o armazenamento, a temperatura, a umidade, a chocadeira e o manejo depois do recebimento. O criatório orienta cada etapa para você ter o melhor resultado.</p>
+            </details>
+            <details data-reveal style={{ "--d": 1 } as CSSProperties}>
+              <summary>Vocês enviam aves vivas?</summary>
+              <p>Envio e retirada são combinados caso a caso, sempre com transporte que respeite o bem-estar das aves e com a documentação sanitária exigida para o trânsito entre municípios e estados.</p>
+            </details>
+            <details data-reveal style={{ "--d": 2 } as CSSProperties}>
+              <summary>Preciso de autorização do IBAMA para criar GSB?</summary>
+              <p>Não. A galinha é espécie doméstica, fora da competência de autorização do IBAMA, que cuida da fauna silvestre. A criação segue as normas de defesa sanitária animal do MAPA e do órgão estadual, e as regras do seu município para criação em área urbana.</p>
+            </details>
+            <details data-reveal style={{ "--d": 3 } as CSSProperties}>
+              <summary>Como funciona o pagamento?</summary>
+              <p>As condições são combinadas diretamente com o criatório na confirmação da reserva. Este site não processa pagamentos nem guarda dados de cartão.</p>
+            </details>
+            <details data-reveal style={{ "--d": 4 } as CSSProperties}>
+              <summary>E se o item estiver esgotado?</summary>
+              <p>Peça pelo WhatsApp para entrar na lista de aviso. Quando houver nova ninhada, o criatório entra em contato.</p>
+            </details>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </SiteLayout>
   );
 }

@@ -1,338 +1,239 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { SiteLayout } from "@/components/site/site-layout";
-import { AdSlot } from "@/components/site/ad-slot";
-import { CicloCriacao } from "@/components/site/ciclo-criacao";
-import { CONTAINER, CtaBand, EYEBROW, FilterChips, ProductCard, SectionHeader, btn, textLink } from "@/components/site/page-kit";
-import { useHydrated } from "@/hooks/use-hydrated";
+import { useWhatsapp } from "@/components/site/page-kit";
+import { Palavras } from "@/components/criatorio/pagina-topo";
 import { listPosts } from "@/lib/posts";
 import { listPublishedBlogSummaries } from "@/lib/blog";
 import { listCategories } from "@/lib/categories";
-import { getRatingSummary } from "@/lib/ratings";
+import { formatBRL } from "@/lib/format";
 import { SITE_URL, plainText } from "@/lib/seo";
-import { CRIATORIO, criatorioJsonLd } from "@/lib/criatorio";
-import { TEMA_CURTO, chapterForPost } from "@/lib/guia-map";
+import { PLANTEL, criatorioJsonLd, telefoneCurto } from "@/lib/criatorio";
+import { ARTIGO_PRINCIPAL, cartoesDoBlog, diaEMes } from "@/lib/criatorio-blog";
 
-// Home — visual novo (dez/2026), a partir do pacote "Site GSB BH Criatório"
-// trazido pelo usuário: topo verde com o galo, catálogo com filtros, selos,
-// bloco "Conheça quem cria", blog, "Do ovo à galinha adulta" e chamada final.
-// Produtos e artigos vêm do banco; os dados do criatório e do Renato, de
-// src/lib/criatorio.ts. "Reservar" abre o WhatsApp com a mensagem pronta.
+// Trazido do pacote "Site GSB BH Criatório" com os mesmos textos e classes
+// (estilo em styles/criatorio.css).
+// Preços, anúncios e artigos continuam vindo do painel.
 
-const GALO_TOPO = "/criatorio/galo-gsb.webp";
-
-type HomeData = {
-  posts: Awaited<ReturnType<typeof listPosts>>;
-  blog: Awaited<ReturnType<typeof listPublishedBlogSummaries>>;
-  categories: Awaited<ReturnType<typeof listCategories>>;
-  ratingsMap: Record<string, { average: number; count: number }>;
-};
+const TITULO = "Galinha GSB | Sertaneja Balão: Guia da Raça e Plantel do GSB BH Criatório";
+const DESCRICAO =
+  "Portal Galinha GSB, especializado na Galinha Sertaneja Balão. Notícias, conteúdos sobre criação e manejo, ovos férteis, pintinhos, galinhas e reprodutores GSB.";
+const IMAGEM = `${SITE_URL}/criatorio/visao-geral.jpg`;
 
 export const Route = createFileRoute("/")({
-  loader: async (): Promise<HomeData> => {
-    const [postsRes, blogRes, categoriesRes] = await Promise.allSettled([
-      listPosts(),
-      listPublishedBlogSummaries(),
-      listCategories(),
-    ]);
-    const posts = postsRes.status === "fulfilled" ? postsRes.value : [];
-    const ratingsRes = await Promise.allSettled(posts.map((p) => getRatingSummary({ data: { postId: p.id } })));
-    const ratingsMap: HomeData["ratingsMap"] = {};
-    posts.forEach((p, i) => {
-      const r = ratingsRes[i];
-      ratingsMap[p.id] = r.status === "fulfilled" ? r.value : { average: 0, count: 0 };
-    });
+  loader: async () => {
+    const [posts, blog, categories] = await Promise.allSettled([listPosts(), listPublishedBlogSummaries(), listCategories()]);
     return {
-      posts,
-      blog: blogRes.status === "fulfilled" ? blogRes.value : [],
-      categories: categoriesRes.status === "fulfilled" ? categoriesRes.value : [],
-      ratingsMap,
+      posts: posts.status === "fulfilled" ? posts.value : [],
+      blog: blog.status === "fulfilled" ? blog.value : [],
+      categories: categories.status === "fulfilled" ? categories.value : [],
     };
   },
-  head: () => {
-    return {
-      links: [{ rel: "preload", href: GALO_TOPO, as: "image" }],
-      // JSON-LD da marca e do site: ajuda o Google a mostrar nome/logo corretos.
-      scripts: [
-        {
-          type: "application/ld+json",
-          children: JSON.stringify([
-            criatorioJsonLd(SITE_URL),
-            { "@context": "https://schema.org", "@type": "WebSite", name: "Galinha GSB", url: SITE_URL, inLanguage: "pt-BR" },
-          ]),
-        },
-      ],
-    };
-  },
+  head: () => ({
+    meta: [
+      { title: TITULO },
+      { name: "description", content: DESCRICAO },
+      { property: "og:title", content: "Galinha GSB, a Sertaneja Balão | GSB BH Criatório" },
+      { property: "og:description", content: DESCRICAO },
+      { property: "og:image", content: IMAGEM },
+      { name: "twitter:title", content: TITULO },
+      { name: "twitter:description", content: DESCRICAO },
+      { name: "twitter:image", content: IMAGEM },
+    ],
+    links: [{ rel: "preload", href: "/criatorio/galo-gsb.webp", as: "image" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify([
+          criatorioJsonLd(SITE_URL),
+          { "@context": "https://schema.org", "@type": "WebSite", name: "Galinha GSB", url: SITE_URL, inLanguage: "pt-BR" },
+        ]),
+      },
+    ],
+  }),
   component: Home,
 });
 
-/* ------------------------------------------------------------------ */
-/* Conteúdo fixo                                                       */
-/* ------------------------------------------------------------------ */
-
-const SELOS = [
-  { title: "Procedência conhecida", text: "Aves do plantel do GSB BH, com baia, lote e origem registrados." },
-  { title: "Suporte ao criador", text: "Orientação sobre manejo, nutrição e saúde das aves." },
-  { title: "Entrega cuidadosa", text: "Embalagem apropriada para ovos e transporte cuidadoso de aves." },
-];
-
-/** Atalhos de tema do blog → capítulo do Guia correspondente. */
-const TEMAS = [
-  { label: "Alimentação", to: "/guia/alimentacao" },
-  { label: "Reprodução", to: "/guia/reproducao" },
-  { label: "Pintinhos", to: "/guia/pintinhos" },
-  { label: "Saúde e vacinas", to: "/guia/sanidade" },
-  { label: "Seleção", to: "/guia/selecao" },
-];
-
-/** Números do criatório (pacote "Site GSB BH Criatório"). */
-const NUMEROS = [
-  { valor: "5,125 kg", texto: "Xingú na balança" },
-  { valor: "5 origens", texto: "genéticas identificadas" },
-  { valor: "Pódio", texto: "Carcará, em 2026" },
-];
-
-const SECAO = `${CONTAINER} pt-14 md:pt-20`;
-
-/* ------------------------------------------------------------------ */
-/* Página                                                              */
-/* ------------------------------------------------------------------ */
-
 function Home() {
   const { posts, blog, categories } = Route.useLoaderData();
-  const hydrated = useHydrated();
-  const [cat, setCat] = useState<string>("ALL");
-
-  const produtos = posts.filter((p) => p.status === "PUBLISHED");
-  const visiveis = cat === "ALL" ? produtos : produtos.filter((p) => p.category === cat);
-  const publicados = blog.filter((p) => p.published);
-  const [destaque, ...outros] = publicados.slice(0, 5);
-  const catLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? "";
-  const dataCurta = (iso: string) =>
-    hydrated ? new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "") : "";
-  const temaDoPost = (slug: string) => TEMA_CURTO[chapterForPost(slug)?.num ?? 0] ?? "Blog";
+  const { settings, href } = useWhatsapp();
+  const produtos = posts.filter((p) => p.status !== "DRAFT");
+  const artigos = cartoesDoBlog(blog.filter((p) => p.published));
+  const principal = artigos.find((p) => p.slug.startsWith(ARTIGO_PRINCIPAL)) ?? artigos[0];
+  const recentes = artigos.filter((p) => p !== principal).slice(0, 4);
 
   return (
-    <SiteLayout>
-      {/* ── Topo ─────────────────────────────────────────────── */}
-      <section className="overflow-hidden text-[oklch(0.97_0.012_119)] [background:radial-gradient(30%_62%_at_70%_48%,oklch(0.46_0.07_148),transparent_100%),oklch(0.28_0.05_157)]">
-        <div className={`${CONTAINER} grid items-center gap-[clamp(30px,5vw,70px)] py-[clamp(40px,6vw,72px)] md:grid-cols-[1.05fr_0.95fr]`}>
-          <div>
-            <p className={`${EYEBROW} text-accent`}>Raça brasileira de grande porte</p>
-            <h1 className="mt-3.5 font-display text-[clamp(2.625rem,5.6vw,4.125rem)] font-semibold leading-[1.04] tracking-[-0.02em]">
-              Galinha GSB, a <span className="text-accent">Sertaneja Balão</span>
-            </h1>
-            <p className="mt-[18px] max-w-[54ch] text-[17px] leading-relaxed opacity-85">
-              Portal Galinha GSB, especializado na Galinha Sertaneja Balão. Encontre notícias, conteúdos sobre criação e
-              manejo, além de ovos férteis, pintinhos, galinhas e reprodutores GSB.
-            </p>
-            <div className="mt-[26px] flex flex-wrap items-center gap-3">
-              <a href="#plantel" className={`${btn.accent} focus-visible:ring-offset-brand-green`}>
-                Ver aves disponíveis
-              </a>
-              <Link to="/guia" className={btn.outlineOnDark}>
-                Conhecer a raça
-              </Link>
+    <SiteLayout pacote>
+      <section className="ini-hero">
+        <div className="wrap ini-hero-grade">
+          <div className="ini-hero-txt">
+            <span className="ini-rotulo">Raça brasileira de grande porte</span>
+            <h1><Palavras texto="Galinha GSB, a" destaque="Sertaneja Balão" /></h1>
+            <p>Portal Galinha GSB, especializado na Galinha Sertaneja Balão. Encontre notícias, conteúdos sobre criação e manejo, além de ovos férteis, pintinhos, galinhas e reprodutores GSB.</p>
+            <div className="ini-acoes">
+              <a className="ini-btn" href="#plantel">Ver aves disponíveis</a>
+              <Link to="/blog" className="ini-btn contorno">Conhecer a raça</Link>
             </div>
           </div>
-
-          <figure className="relative m-0 aspect-square w-[min(320px,82vw)] justify-self-center md:w-[min(560px,100%)]">
-            <img
-              src={GALO_TOPO}
-              alt="Galo GSB"
-              width={1024}
-              height={1024}
-              fetchPriority="high"
-              className="h-full w-full object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.35)]"
-            />
-            <figcaption className="absolute bottom-[2%] left-[-10px] -rotate-6 rounded-2xl bg-accent px-3.5 py-[7px] text-accent-foreground shadow-[var(--shadow-card)] sm:bottom-auto sm:left-[2%] sm:top-[58%] sm:rounded-[22px] sm:px-5 sm:py-2.5">
-              <b className="block font-display text-lg leading-[1.1] sm:text-2xl">até 8 kg</b>
-              <span className="text-[11px] font-medium sm:text-[12.5px]">peso de um galo adulto</span>
-            </figcaption>
+          <figure className="ini-hero-foto">
+            <img src="/criatorio/galo-gsb.webp" alt="Galo GSB" width={1024} height={1024} fetchPriority="high" />
+            <figcaption><b>até 8 kg</b><span>peso de um galo adulto</span></figcaption>
           </figure>
         </div>
       </section>
-
-      {/* ── Catálogo ─────────────────────────────────────────── */}
-      {produtos.length > 0 && (
-        <section id="plantel" aria-labelledby="plantel-titulo" className={`${SECAO} scroll-mt-24`}>
-          <SectionHeader
-            id="plantel-titulo"
-            eyebrow="Catálogo"
-            title="Do plantel do GSB BH"
-            intro="Consulte a disponibilidade pelo WhatsApp. Sem ninhada no momento? Peça para ser avisado da próxima."
-            action={
-              <Link to="/catalogo" className={textLink}>
-                Ver catálogo completo
-              </Link>
-            }
-          />
-
-          {categories.length > 1 && (
-            <div className="mt-5">
-              <FilterChips
-                label="Filtrar catálogo"
-                value={cat}
-                onChange={setCat}
-                options={[{ id: "ALL", label: "Todos" }, ...categories.map((c) => ({ id: c.id, label: c.label }))]}
-              />
+      <section className="ini-secao" id="plantel" aria-labelledby="plantel-titulo">
+        <div className="wrap">
+          <div className="ini-cabeca">
+            <div>
+              <span className="ini-rotulo">Catálogo</span>
+              <h2 id="plantel-titulo">Do plantel do GSB BH</h2>
+              <p>Consulte a disponibilidade pelo WhatsApp. Sem ninhada no momento? Peça para ser avisado da próxima.</p>
             </div>
-          )}
-
-          <ul className="mt-4 grid grid-cols-2 gap-3 md:gap-[18px] lg:grid-cols-4">
-            {visiveis.map((p) => (
-              <li key={p.id}>
-                <ProductCard p={p} category={catLabel(p.category)} />
-              </li>
+            <Link to="/catalogo">Ver catálogo completo</Link>
+          </div>
+          <div className="filtros plantel-filtros" role="group" aria-label="Filtrar catálogo">
+            <button className="chip" type="button" data-filtro="todas" aria-pressed="true">Todos</button>
+            <button className="chip" type="button" data-filtro="ovos" aria-pressed="false">Ovos férteis</button>
+            <button className="chip" type="button" data-filtro="galinhas" aria-pressed="false">Galinhas</button>
+            <button className="chip" type="button" data-filtro="reprodutores" aria-pressed="false">Reprodutores</button>
+            <button className="chip" type="button" data-filtro="pintinhos" aria-pressed="false">Pintinhos</button>
+          </div>
+          <div className="ini-catalogo">
+            {produtos.map((p) => (
+              <article key={p.id} data-grupo={PLANTEL[p.slug]?.grupo ?? "outros"}>
+                <div className="foto">
+                  <span>{p.status === "SOLD" || p.inStock === false ? "Esgotado" : "Sob consulta"}</span>
+                  <img src={p.images[0]} alt={PLANTEL[p.slug]?.alt ?? plainText(p.title)} width={960} height={1200} loading="lazy" decoding="async" />
+                </div>
+                <div className="txt">
+                  <small>{categories.find((c) => c.id === p.category)?.label}</small>
+                  <h3>{plainText(p.title)}</h3>
+                  <div className="linha">
+                    <b>{p.price ? formatBRL(p.price) : "Sob consulta"}</b>
+                    <Link to="/catalogo">Reservar</Link>
+                  </div>
+                </div>
+              </article>
             ))}
-          </ul>
-          <p className="mt-3 text-[12.5px] text-muted-foreground">
-            Fotos do plantel do GSB BH, com caráter ilustrativo. Preços e disponibilidade são confirmados no atendimento.
-          </p>
-
-          <ul className="mt-6 grid gap-4 md:grid-cols-3">
-            {SELOS.map((s) => (
-              <li key={s.title} className="rounded-[18px] bg-muted px-5 py-[18px]">
-                <h3 className="font-display text-[17px] font-medium">{s.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* Anúncio (só aparece com slot ativo no AdSense) */}
-      <section className={`${CONTAINER} mt-10 empty:hidden`}>
-        <AdSlot slot="homeBanner" label="Espaço publicitário — formato banner" placeholder={null} />
-      </section>
-
-      {/* ── Institucional: quem cria ─────────────────────────── */}
-      <section aria-labelledby="inst-titulo" className={SECAO}>
-        <div className="grid items-center gap-[clamp(26px,5vw,60px)] rounded-[26px] border border-border bg-card p-[clamp(20px,3vw,30px)] md:grid-cols-2">
-          <img
-            src="/criatorio/xingu.jpg"
-            alt={`${CRIATORIO.responsavel} segurando o galo Xingú`}
-            width={1200}
-            height={905}
-            loading="lazy"
-            decoding="async"
-            className="h-full max-h-[420px] w-full rounded-[18px] object-cover object-[center_25%]"
-          />
-          <div>
-            <p className={`${EYEBROW} text-primary`}>Institucional</p>
-            <h2 id="inst-titulo" className="mt-1.5 font-display text-[clamp(1.875rem,3.6vw,2.375rem)] font-medium leading-[1.08]">
-              Conheça quem cria
-            </h2>
-            <p className="mt-3 text-[15.5px] leading-relaxed text-muted-foreground">
-              O {CRIATORIO.nome} fica em Esmeraldas, Minas Gerais, e seleciona a Sertaneja Balão desde {CRIATORIO.desde}. À
-              frente está {CRIATORIO.responsavel}, associado à ABRASB, com plantel de genética identificada e pódio no 3º
-              Encontro Nacional da GSB.
-            </p>
-            <ul className="mt-[18px] grid grid-cols-3 gap-3 text-[13px] text-muted-foreground">
-              {NUMEROS.map((n) => (
-                <li key={n.valor}>
-                  <b className="block font-display text-[22px] font-semibold text-brand-green dark:text-accent-warm">{n.valor}</b>
-                  {n.texto}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-[26px] flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Link to="/sobre" className={btn.accent}>
-                Ver o institucional
-              </Link>
-              <Link to="/privacidade" className={textLink}>
-                LGPD e Privacidade
-              </Link>
+          </div>
+          <p className="ini-nota">Fotos do plantel do GSB BH, com caráter ilustrativo. Preços e disponibilidade são confirmados no atendimento.</p>
+          <div className="ini-selos">
+            <div>
+              <h3>Procedência conhecida</h3>
+              <p>Aves do plantel do GSB BH, com baia, lote e origem registrados.</p>
+            </div>
+            <div>
+              <h3>Suporte ao criador</h3>
+              <p>Orientação sobre manejo, nutrição e saúde das aves.</p>
+            </div>
+            <div>
+              <h3>Entrega cuidadosa</h3>
+              <p>Embalagem apropriada para ovos e transporte cuidadoso de aves.</p>
             </div>
           </div>
         </div>
       </section>
-
-      {/* ── Blog ─────────────────────────────────────────────── */}
-      {destaque && (
-        <section aria-labelledby="blog-titulo" className={SECAO}>
-          <SectionHeader
-            id="blog-titulo"
-            eyebrow="Blog"
-            title="Artigos sobre a GSB"
-            intro="Manejo, reprodução e saúde da Galinha Sertaneja Balão."
-            action={
-              <Link to="/blog" className={textLink}>
-                Todos os artigos
-              </Link>
-            }
-          />
-
-          <div className="mt-6 grid gap-5 md:grid-cols-[1.2fr_1fr]">
-            <Link
-              to="/blog/$slug"
-              params={{ slug: destaque.slug }}
-              className="group grid grid-rows-[auto_1fr] overflow-hidden rounded-[20px] border border-border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <div className="aspect-[2/1] overflow-hidden bg-muted">
-                {destaque.coverImage && (
-                  <img src={destaque.coverImage} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
-                )}
-              </div>
-              <div className="px-[22px] pb-[22px] pt-[18px]">
-                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
-                  {temaDoPost(destaque.slug)}
-                  {hydrated && <span className="font-semibold text-muted-foreground"> · {dataCurta(destaque.createdAt)}</span>}
-                </p>
-                <h3 className="mt-1.5 font-display text-[clamp(1.375rem,2.4vw,1.75rem)] font-medium leading-[1.2] group-hover:text-primary">
-                  {plainText(destaque.title)}
-                </h3>
-                {destaque.excerpt && <p className="mt-2 line-clamp-2 text-[14.5px] text-muted-foreground">{plainText(destaque.excerpt)}</p>}
-              </div>
-            </Link>
-
-            <div>
-              <ul className="border-t border-border">
-                {outros.map((p) => (
-                  <li key={p.id} className="border-b border-border">
-                    <Link
-                      to="/blog/$slug"
-                      params={{ slug: p.slug }}
-                      className="grid gap-[3px] px-1 py-[13px] font-display text-[16.5px] leading-[1.3] transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <small className="font-sans text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
-                        {temaDoPost(p.slug)}
-                        {hydrated && <span className="text-muted-foreground"> · {dataCurta(p.createdAt)}</span>}
-                      </small>
-                      {plainText(p.title)}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+      <section className="ini-secao" aria-labelledby="inst-titulo">
+        <div className="wrap ini-inst">
+          <img src="/criatorio/xingu.jpg" alt="Renato César Soares segurando o galo Xingú" width={1200} height={905} loading="lazy" decoding="async" />
+          <div>
+            <span className="ini-rotulo">Institucional</span>
+            <h2 id="inst-titulo">Conheça quem cria</h2>
+            <p>O GSB BH Criatório fica em Esmeraldas, Minas Gerais, e seleciona a Sertaneja Balão desde agosto de 2023. À frente está Renato César Soares, associado à ABRASB, com plantel de genética identificada e pódio no 3º Encontro Nacional da GSB.</p>
+            <ul>
+              <li><b>5,125 kg</b> Xingú na balança</li>
+              <li><b>5 origens</b> genéticas identificadas</li>
+              <li><b>Pódio</b> Carcará, em 2026</li>
+            </ul>
+            <div className="ini-acoes">
+              <Link to="/sobre" className="ini-btn">Ver o institucional</Link>
+              <Link to="/privacidade" className="ini-link" hash="lgpd">LGPD e Privacidade</Link>
             </div>
           </div>
-
-          <nav aria-label="Capítulos do Guia da GSB" className="mt-[18px] flex flex-wrap gap-2">
-            {TEMAS.map((t) => (
-              <Link
-                key={t.to}
-                to={t.to as "/"}
-                className="rounded-full bg-muted px-3.5 py-[7px] text-[13.5px] font-semibold transition hover:bg-primary/10 hover:text-primary"
-              >
-                {t.label}
+        </div>
+      </section>
+      <section className="ini-secao" aria-labelledby="blog-titulo">
+        <div className="wrap">
+          <div className="ini-cabeca">
+            <div>
+              <span className="ini-rotulo">Blog</span>
+              <h2 id="blog-titulo">Artigos sobre a GSB</h2>
+              <p>Manejo, reprodução e saúde da Galinha Sertaneja Balão.</p>
+            </div>
+            <Link to="/blog">Todos os artigos</Link>
+          </div>
+          <div className="ini-artigos">
+            {principal && (
+              <Link to="/blog/$slug" params={{ slug: principal.slug }} className="principal">
+                <img src="/criatorio/aves-galinheiro.jpg" alt="" width={1200} height={630} loading="lazy" decoding="async" />
+                <div>
+                  <small>Blog</small>
+                  <h3>{principal.titulo}</h3>
+                  <p>{principal.resumo}</p>
+                </div>
               </Link>
-            ))}
+            )}
+            <ul>
+              {recentes.map((p) => (
+                <li key={p.slug}>
+                  <Link to="/blog/$slug" params={{ slug: p.slug }}><small>{p.tema} · {diaEMes(p.data)}</small>{p.titulo}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <nav className="ini-temas" aria-label="Capítulos do Guia da GSB">
+            <Link to="/guia/alimentacao">Alimentação</Link>
+            <Link to="/guia/reproducao">Reprodução</Link>
+            <Link to="/guia/pintinhos">Pintinhos</Link>
+            <Link to="/guia/sanidade">Saúde e vacinas</Link>
+            <Link to="/guia/selecao">Seleção</Link>
           </nav>
-        </section>
-      )}
-
-      {/* ── Do ovo à galinha adulta (fases ligadas ao Guia) ──── */}
-      <CicloCriacao className={SECAO} />
-
-      {/* ── Chamada final ───────────────────────────────────── */}
-      <CtaBand
-        text="Fale direto com o criatório para reservar ovos e pintinhos ou tirar dúvidas de manejo."
-        message="Olá! Vim pelo site e quero saber da próxima ninhada de GSB."
-      />
-
-      <section className={`${CONTAINER} pb-12 empty:hidden`}>
-        <AdSlot slot="homeRectangle" label="Espaço publicitário" placeholder={null} />
+        </div>
+      </section>
+      <section className="ini-secao" aria-labelledby="ciclo-titulo">
+        <div className="wrap">
+          <span className="ini-rotulo">Guia da GSB</span>
+          <h2 id="ciclo-titulo">Do ovo à galinha adulta</h2>
+          <p className="ini-sub">O que muda em cada fase da criação. Cada etapa abre o capítulo do Guia da GSB sobre o assunto.</p>
+          <ol className="ini-etapas">
+            <li><Link to="/guia/reproducao">
+  <h3>Incubação</h3>
+  <small>37,5 a 37,8 °C na chocadeira</small>
+  <p>Ovos guardados de 3 a 7 dias antes de incubar, ovoscopia e cuidados até o nascimento.</p>
+</Link></li>
+            <li><Link to="/guia/pintinhos">
+  <h3>Pintinhos</h3>
+  <small>32 a 35 °C na 1ª semana</small>
+  <p>A temperatura cai semana a semana. O comportamento dos pintinhos é o melhor termômetro.</p>
+</Link></li>
+            <li><Link to="/guia/alimentacao">
+  <h3>Recria e manejo</h3>
+  <small>Até 100 a 120 g de ração por dia</small>
+  <p>Poleiros baixos, ninhos largos e espaço à altura de uma ave que passa dos 6 kg.</p>
+</Link></li>
+            <li><Link to="/guia/selecao">
+  <h3>Seleção</h3>
+  <small>Três rodadas de avaliação</small>
+  <p>Entre 6 e 8 semanas, entre 12 e 16 semanas e na maturidade, antes de escolher os reprodutores.</p>
+</Link></li>
+            <li><Link to="/guia/sanidade">
+  <h3>Sanidade</h3>
+  <small>Quarentena mínima de 14 dias</small>
+  <p>Observação diária, vacinação com orientação veterinária e cuidado com aves que chegam.</p>
+</Link></li>
+          </ol>
+        </div>
+      </section>
+      <section className="ini-secao ini-fim">
+        <div className="wrap">
+          <div className="ini-chamada">
+            <div>
+              <h2>Quer reservar a próxima ninhada?</h2>
+              <p>Fale direto com o criatório para reservar ovos e pintinhos ou tirar dúvidas de manejo.</p>
+              <a className="ini-tel" href={`tel:+${settings.whatsapp.replace(/\D/g, "")}`}>{telefoneCurto(settings.whatsapp)}</a>
+            </div>
+            <a className="ini-btn" href={href("Olá! Vim pelo site e quero saber da próxima ninhada de GSB.")} target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
+          </div>
+        </div>
       </section>
     </SiteLayout>
   );

@@ -4,7 +4,7 @@ import { Institucional } from "@/components/criatorio/institucional";
 import { criatorioJsonLd } from "@/lib/criatorio";
 import { SITE_URL } from "@/lib/seo";
 
-const TITULO = "Institucional | GSB BH Criatório — Galinha GSB";
+const TITULO = "Institucional | GSB BH Criatório";
 const DESCRICAO =
   "Conheça o GSB BH Criatório, em Esmeraldas, MG: plantel com nome, peso e linhagem, associado à ABRASB, com ave no pódio do 3º Encontro Nacional da GSB.";
 const IMAGEM = `${SITE_URL}/criatorio/visao-geral.jpg`;
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/sobre")({
     scripts: [{ type: "application/ld+json", children: JSON.stringify(criatorioJsonLd(SITE_URL)) }],
   }),
   component: () => (
-    <SiteLayout>
+    <SiteLayout pacote>
       <Institucional />
     </SiteLayout>
   ),

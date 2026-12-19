@@ -1,7 +1,9 @@
+@layer theme, base, gsbbh-base, components, utilities;
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
 @import "./styles/criatorio.css";
+@import "./styles/criatorio-ajustes.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -252,11 +254,3 @@ html .prose {
   --tw-prose-td-borders: var(--border);
 }
 
-/* Botão flutuante do WhatsApp sobe enquanto o aviso de cookies está aberto
-   (o aviso ocupa a largura toda em telas estreitas). */
-@media (max-width: 639px) {
-  html[data-cookie="aberto"] .zap-flutuante { bottom: 250px; }
-}
-@media (min-width: 640px) {
-  html[data-cookie="aberto"] .zap-flutuante { bottom: 220px; }
-}

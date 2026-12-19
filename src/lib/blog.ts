@@ -4,6 +4,7 @@ import { prisma } from "./prisma";
 import { requireAdmin } from "./admin-auth";
 import { cached, invalidatePrefix } from "./server-cache";
 import { autorAtual, textoAtual } from "./criatorio";
+import { capaAtual } from "./criatorio-blog";
 
 const BLOG_TTL = 2 * 60_000; // 2 min
 
@@ -39,7 +40,7 @@ function toBlogDTO(b: any) {
     slug: b.slug,
     excerpt: b.excerpt,
     content: textoAtual(b.content),
-    coverImage: b.coverImage,
+    coverImage: capaAtual(b.slug, b.coverImage),
     published: b.published,
     adSlot: b.adSlot ?? "",
     authorId: b.authorId ?? null,
@@ -95,7 +96,7 @@ export const listPublishedBlogSummaries = createServerFn({ method: "GET" }).hand
       title: b.title,
       slug: b.slug,
       excerpt: b.excerpt,
-      coverImage: b.coverImage,
+      coverImage: capaAtual(b.slug, b.coverImage),
       published: b.published,
       createdAt: b.createdAt.toISOString(),
       likeCount: b._count.likes,

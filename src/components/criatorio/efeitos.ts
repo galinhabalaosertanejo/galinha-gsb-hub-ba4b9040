@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { LENTO, animar, fmt, graficos } from "./graficos";
+import { ritmo } from "@/lib/lento";
+import { animar, fmt, graficos } from "./graficos";
 
 // Movimentos da página Institucional. Tudo é ligado dentro do elemento raiz e
 // desligado ao sair da página.
@@ -54,7 +55,7 @@ function ligarCiclo(ciclo: HTMLElement): () => void {
   };
   let rodando = false;
   const laco = () => {
-    atual += (alvo - atual) * 0.07;
+    atual += (alvo - atual) * (ritmo() < 1 ? 0.045 : 0.12);
     desenhar(atual);
     if (rodando) requestAnimationFrame(laco);
   };
@@ -80,8 +81,7 @@ function ligarEfeitos(root: HTMLElement): () => void {
   const fim = new AbortController();
   const { signal } = fim;
 
-  // Aparecer ao rolar. O que já está na tela recebe .in antes de .pronto
-  // entrar, para nada piscar no carregamento.
+  // Aparecer ao rolar.
   const vistos = new IntersectionObserver(
     (es) =>
       es.forEach((e) => {
@@ -100,14 +100,17 @@ function ligarEfeitos(root: HTMLElement): () => void {
     const valor = parseFloat(alvo.dataset.count ?? "0");
     const casas = (alvo.dataset.count?.split(".")[1] ?? "").length;
     const suf = alvo.dataset.suf ?? "";
+    alvo.textContent = fmt(0, casas) + suf;
     alvo.addEventListener("visto", () => animar(2400, (k) => { alvo.textContent = fmt(valor * k, casas) + suf; }), { signal });
   });
 
-  root.querySelectorAll<HTMLElement>("[data-reveal], [data-chart], [data-count], .unico-foto").forEach((e) => {
-    if (e.hasAttribute("data-reveal") && e.getBoundingClientRect().top < window.innerHeight * 0.9) e.classList.add("in");
-    vistos.observe(e);
-  });
-  root.classList.add("pronto");
+  const OBSERVADOS = "[data-reveal], [data-chart], [data-count], .unico-foto";
+  root.querySelectorAll<HTMLElement>(OBSERVADOS).forEach((e) => vistos.observe(e));
+  // Itens que entram depois (filtro e busca do Blog).
+  const novos = new MutationObserver((ms) =>
+    ms.forEach((m) => m.addedNodes.forEach((n) => { if (n instanceof HTMLElement && n.matches(OBSERVADOS)) vistos.observe(n); })),
+  );
+  novos.observe(root, { childList: true, subtree: true });
 
   const filtros = [...root.querySelectorAll<HTMLButtonElement>("[data-filtro]")];
   const aves = [...root.querySelectorAll<HTMLElement>("[data-grupo]")];
@@ -126,7 +129,6 @@ function ligarEfeitos(root: HTMLElement): () => void {
       f.title = "Vídeo do GSB BH Criatório";
       f.allow = "autoplay; encrypted-media; picture-in-picture";
       f.allowFullscreen = true;
-      f.className = "absolute inset-0 h-full w-full";
       const capa = document.createElement("div");
       capa.className = "video";
       capa.append(f);
@@ -156,10 +158,10 @@ function ligarEfeitos(root: HTMLElement): () => void {
   return () => {
     fim.abort();
     vistos.disconnect();
+    novos.disconnect();
     leitura.disconnect();
     desligarCiclo?.();
     caixas.forEach((box) => box.replaceChildren());
-    root.classList.remove("pronto");
   };
 }
 
@@ -168,7 +170,6 @@ export function useEfeitos<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   useEffect(() => {
     if (!ref.current) return;
-    ref.current.style.setProperty("--slow", String(LENTO));
     return ligarEfeitos(ref.current);
   }, []);
   return ref;

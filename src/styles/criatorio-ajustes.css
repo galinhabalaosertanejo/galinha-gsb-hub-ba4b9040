@@ -1,0 +1,28 @@
+/* Ajustes próprios deste site para as páginas do pacote do GSB BH.
+   O visual em si está em criatorio.css (gerado). */
+
+:root { --slow: 2.2; }
+html:has(.gsbbh) { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+/* Dentro do pacote o navegador volta ao padrão dele, sem a base do Tailwind,
+   para as medidas saírem iguais às do HTML original. */
+@layer gsbbh-base {
+  .gsbbh,
+  .gsbbh :not(svg, svg *, img, canvas, iframe) { all: revert; }
+  .gsbbh :where(svg) { display: inline; vertical-align: baseline; }
+  .gsbbh ::placeholder { color: revert; opacity: revert; }
+}
+
+/* No celular os campos da reserva alargavam a coluna e cortavam o cartão na
+   borda da tela. No computador, fica como no pacote. */
+@media (max-width: 1080px) {
+  :where(.gsbbh) .loja,
+  :where(.gsbbh) .reserva,
+  :where(.gsbbh) .reserva label { grid-template-columns: minmax(0, 1fr); }
+  :where(.gsbbh) .reserva select,
+  :where(.gsbbh) .reserva input { width: 100%; min-width: 0; }
+}
+
+/* No tema escuro o texto dos campos da reserva ficava claro sobre fundo branco. */
+:root.dark :where(.gsbbh) .reserva select,
+:root.dark :where(.gsbbh) .reserva input { color: #1d1a14; color-scheme: light; }

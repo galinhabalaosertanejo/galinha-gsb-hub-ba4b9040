@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
+import { ritmo } from "@/lib/lento";
 
 // Penas e poeira dourada caindo no topo das páginas (pacote "Site GSB BH Criatório").
 // Só desenha enquanto está na tela; com "reduzir movimento" ligado fica parado.
-
-const VELOCIDADE = 0.45;
 
 function iniciarPenas(canvas: HTMLCanvasElement, opts: { qtd?: number; poeira?: number } = {}): () => void {
   const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -93,7 +92,7 @@ function iniciarPenas(canvas: HTMLCanvasElement, opts: { qtd?: number; poeira?: 
   let tAnt = performance.now(), tempo = 0;
   function quadro(t: number) {
     if (!ativo) return;
-    const dt = Math.min(0.05, (t - tAnt) / 1000) * (reduz ? 0 : VELOCIDADE);
+    const dt = Math.min(0.05, (t - tAnt) / 1000) * (reduz ? 0 : ritmo());
     tAnt = t;
     tempo += dt;
     ctx.clearRect(0, 0, W, H);
