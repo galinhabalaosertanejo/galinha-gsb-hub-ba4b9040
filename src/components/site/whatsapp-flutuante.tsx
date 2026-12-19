@@ -1,4 +1,5 @@
 import { trackEvent } from "@/lib/analytics";
+import { FRASE_GERAL } from "@/lib/compra";
 import { useWhatsapp } from "./page-kit";
 
 /** Botão redondo do WhatsApp no canto da tela (sobe com o aviso de cookies aberto). */
@@ -7,7 +8,7 @@ export function WhatsappFlutuante() {
   return (
     <a
       className="zap-flutuante"
-      href={href()}
+      href={href(FRASE_GERAL)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Conversar no WhatsApp"

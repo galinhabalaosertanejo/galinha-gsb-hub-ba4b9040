@@ -8,6 +8,7 @@ import { listCategories } from "@/lib/categories";
 import { getRatingSummary } from "@/lib/ratings";
 import { useSettingsQuery } from "@/lib/hooks/use-settings";
 import { useRatingSummaryQuery, useMyRatingQuery, useRatePostMutation } from "@/lib/hooks/use-ratings";
+import { fraseAviso, fraseCompra, fraseDuvida } from "@/lib/compra";
 import { whatsappHref } from "@/lib/mock-store";
 import { getAdminSession } from "@/lib/admin-auth";
 import { authClient } from "@/lib/auth-client";
@@ -134,7 +135,7 @@ function PostDetail() {
   const waHref = settings
     ? whatsappHref(
         settings,
-        esgotado ? `Olá! Gostaria de ser avisado quando houver reposição de: ${nome}` : `Olá! Gostaria de reservar: ${nome}`,
+        esgotado ? fraseAviso(post) : fraseCompra({ item: post, qtd: 1 }),
       )
     : null;
 
@@ -181,12 +182,12 @@ function PostDetail() {
               <p className="mt-4 max-w-md text-sm leading-relaxed text-primary-foreground/80">
                 {esgotado
                   ? "Este item está esgotado no momento. Peça pelo WhatsApp para ser avisado quando houver reposição."
-                  : "A reserva é feita direto com o GSB BH Criatório pelo WhatsApp, que confirma disponibilidade, envio ou retirada."}
+                  : "A compra é feita direto com o GSB BH Criatório pelo WhatsApp, que confirma disponibilidade, envio ou retirada."}
               </p>
               {waHref && (
                 <div className="mt-6 flex flex-wrap gap-3">
                   <a href={waHref} target="_blank" rel="noopener noreferrer" className={`${btn.accent} focus-visible:ring-accent-warm`}>
-                    {esgotado ? "Avisar quando voltar" : "Reservar no WhatsApp"}
+                    {esgotado ? "Avisar quando voltar" : "Comprar no WhatsApp"}
                   </a>
                   <Link to="/guia" className={btn.outlineOnDark}>
                     Conhecer a raça
@@ -275,7 +276,7 @@ function PostDetail() {
         )}
       </div>
 
-      <CtaBand message={`Olá! Vim pela página de ${nome} e tenho uma dúvida.`} />
+      <CtaBand message={fraseDuvida(post)} />
     </SiteLayout>
   );
 }

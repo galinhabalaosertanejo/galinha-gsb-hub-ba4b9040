@@ -1,0 +1,97 @@
+/* Loja (/catalogo). Cores e letras vêm das variáveis de criatorio.css. */
+
+:where(.gsbbh) .lj-topo { padding: 100px 0 80px; }
+:where(.gsbbh) .lj-topo canvas { opacity: 0.5; }
+:where(.gsbbh) .lj-topo .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 40px; align-items: end; }
+:where(.gsbbh) .lj-topo h1 { font-size: clamp(36px, 4.6vw, 56px); max-width: 14ch; margin-top: 12px; }
+:where(.gsbbh) .lj-passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; font-size: 15.5px; line-height: 1.4; color: rgba(247, 240, 225, 0.9); }
+:where(.gsbbh) .lj-passos li { display: flex; align-items: center; gap: 14px; }
+:where(.gsbbh) .lj-passos b { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--ouro); color: #1d1a14; font-size: 15px; }
+
+/* Os cartões sobem sobre o topo verde. */
+:where(.gsbbh) .lj-vitrine { padding: 0 0 clamp(64px, 8vw, 100px); }
+:where(.gsbbh) .lj-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; margin-top: -56px; }
+
+:where(.gsbbh) .lj-item {
+  display: grid; grid-template-rows: auto 1fr auto; scroll-margin-top: 90px;
+  border-radius: 24px; overflow: hidden; background: var(--papel); border: 1px solid var(--linha); box-shadow: var(--sombra);
+}
+:where(.gsbbh) .lj-foto { position: relative; display: block; overflow: hidden; background: #17402a; }
+:where(.gsbbh) .lj-foto img { width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 30%; transition: transform 0.6s var(--ease); }
+:where(.gsbbh) .lj-item:hover .lj-foto img { transform: scale(1.04); }
+:where(.gsbbh) .lj-item.esgotado .lj-foto img { filter: grayscale(0.8); opacity: 0.75; }
+:where(.gsbbh) .lj-selo { position: absolute; top: 14px; left: 14px; padding: 5px 12px; border-radius: 99px; background: #1d1a14; color: #fff; font-size: 12.5px; font-weight: 700; }
+
+:where(.gsbbh) .lj-info { padding: 18px 20px 0; display: grid; gap: 6px; align-content: start; }
+:where(.gsbbh) .lj-info small { font-size: 13px; font-weight: 600; color: var(--mata-3); }
+:where(.gsbbh) .lj-info h2 { font-size: 23px; }
+:where(.gsbbh) .lj-preco { font-family: var(--serif); font-size: 32px; font-weight: 600; line-height: 1.2; color: var(--destaque); }
+:where(.gsbbh) .lj-preco span { font: 500 14px var(--sans); color: var(--tinta-3); }
+:where(.gsbbh) .lj-texto { font-size: 14.5px; line-height: 1.5; color: var(--tinta-2); }
+
+:where(.gsbbh) .lj-acao { padding: 16px 20px 20px; display: grid; gap: 12px; }
+:where(.gsbbh) .lj-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+:where(.gsbbh) .lj-sub { font-weight: 700; font-size: 17px; }
+
+:where(.gsbbh) .lj-qtd { display: inline-flex; align-items: center; border-radius: 99px; background: var(--creme-2); padding: 3px; }
+:where(.gsbbh) .lj-qtd button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--papel); color: var(--tinta); font: 600 20px/1 var(--sans); cursor: pointer; transition: background 0.2s; }
+:where(.gsbbh) .lj-qtd button:hover:not(:disabled) { background: var(--ouro); color: #1d1a14; }
+:where(.gsbbh) .lj-qtd button:disabled { background: transparent; opacity: 0.4; cursor: default; }
+:where(.gsbbh) .lj-qtd output { min-width: 40px; text-align: center; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+
+/* Verde mais escuro que o do WhatsApp para o texto branco ficar legível. */
+:where(.gsbbh) .lj-comprar { --bg: #12803f; --fg: #fff; justify-content: center; min-height: 54px; padding: 12px 14px; gap: 8px; font-size: 16px; white-space: nowrap; box-shadow: none; }
+:where(.gsbbh) .lj-comprar:hover { --bg: #0e6b34; box-shadow: none; transform: none; }
+:where(.gsbbh) .lj-comprar:disabled { --bg: rgba(255, 255, 255, 0.14); --fg: rgba(247, 240, 225, 0.65); cursor: default; }
+:where(.gsbbh) .lj-comprar svg { width: 21px; height: 21px; flex: none; }
+:where(.gsbbh) .lj-avise { --bg: var(--creme-2); --fg: var(--tinta); justify-content: center; min-height: 54px; box-shadow: none; }
+
+:where(.gsbbh) .lj-acao details { font-size: 13.5px; line-height: 1.5; color: var(--tinta-2); }
+:where(.gsbbh) .lj-acao summary { cursor: pointer; padding: 6px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+:where(.gsbbh) .lj-pedido {
+  margin-top: 56px; padding: clamp(22px, 3.4vw, 40px); border-radius: 28px; background: var(--fundo-escuro); color: #f7f0e1;
+  display: grid; gap: 24px;
+}
+:where(.gsbbh) .lj-pedido h2 { font-size: clamp(26px, 3.2vw, 36px); }
+:where(.gsbbh) .lj-pedido > div > h2 + p { margin-top: 8px; color: rgba(247, 240, 225, 0.8); font-size: 16px; }
+:where(.gsbbh) .lj-pedido ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+:where(.gsbbh) .lj-pedido li { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.07); border: 1.5px solid transparent; }
+:where(.gsbbh) .lj-pedido li.on { border-color: var(--ouro); }
+:where(.gsbbh) .lj-pedido li img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; flex: none; }
+:where(.gsbbh) .lj-pedido li > span { flex: 1; min-width: 0; display: grid; line-height: 1.35; font-size: 15.5px; }
+:where(.gsbbh) .lj-pedido li small { font-size: 13.5px; color: rgba(247, 240, 225, 0.75); }
+:where(.gsbbh) .lj-pedido .lj-qtd { background: rgba(0, 0, 0, 0.22); }
+:where(.gsbbh) .lj-pedido .lj-qtd button { background: rgba(255, 255, 255, 0.16); color: #fff; }
+:where(.gsbbh) .lj-pedido .lj-qtd button:disabled { background: transparent; }
+:where(.gsbbh) .lj-fecha { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+:where(.gsbbh) .lj-fecha b { font-family: var(--serif); font-size: 30px; color: var(--ouro-2); margin-left: 10px; }
+:where(.gsbbh) .lj-pedido .lj-comprar:not(:disabled) { --bg: var(--ouro); --fg: #1d1a14; }
+
+:where(.gsbbh) .lj-aviso { margin-top: 24px; max-width: 75ch; font-size: 13.5px; color: var(--tinta-3); }
+
+@media (max-width: 860px) {
+  :where(.gsbbh) .lj-topo { padding: 100px 0 80px; }
+  :where(.gsbbh) .lj-topo .wrap { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  :where(.gsbbh) .lj-pedido ul { grid-template-columns: minmax(0, 1fr); }
+}
+/* Celular: foto ao lado do nome e preço, botão de compra na largura toda. */
+@media (max-width: 620px) {
+  :where(.gsbbh) .lj-topo h1 { font-size: 35px; }
+  :where(.gsbbh) .lj-passos { gap: 9px; font-size: 14.5px; }
+  :where(.gsbbh) .lj-passos b { width: 27px; height: 27px; font-size: 13.5px; }
+  :where(.gsbbh) .lj-grade { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  :where(.gsbbh) .lj-item { grid-template: auto auto / 132px minmax(0, 1fr); border-radius: 22px; }
+  :where(.gsbbh) .lj-foto { margin: 14px 0 0 14px; border-radius: 14px; align-self: start; }
+  :where(.gsbbh) .lj-info { padding: 14px 14px 0; }
+  :where(.gsbbh) .lj-info h2 { font-size: 20px; }
+  :where(.gsbbh) .lj-preco { font-size: 27px; }
+  :where(.gsbbh) .lj-acao { grid-column: 1 / -1; padding: 14px; gap: 10px; }
+  :where(.gsbbh) .lj-foto img { aspect-ratio: 1; }
+  :where(.gsbbh) .lj-pedido li img { display: none; }
+  :where(.gsbbh) .lj-pedido li { padding: 12px 12px 12px 16px; }
+  :where(.gsbbh) .lj-fecha .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.gsbbh) .lj-foto img { transition: none; }
+}

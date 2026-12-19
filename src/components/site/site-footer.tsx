@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CookieBanner, reverCookies } from "@/components/site/cookie-banner";
 import { useWhatsapp } from "@/components/site/page-kit";
+import { FRASE_GERAL } from "@/lib/compra";
 import { CRIATORIO, telefoneCurto } from "@/lib/criatorio";
 
 // Trazido do pacote "Site GSB BH Criatório" com os mesmos textos e classes
@@ -45,7 +46,7 @@ export function SiteFooter() {
           <div>
             <h4>Contato</h4>
             <ul>
-              <li><a href={href()} target="_blank" rel="noopener noreferrer">{telefone}</a></li>
+              <li><a href={href(FRASE_GERAL)} target="_blank" rel="noopener noreferrer">{telefone}</a></li>
               <li><a href={CRIATORIO.instagram} target="_blank" rel="noopener noreferrer">Instagram</a> · <a href={CRIATORIO.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a></li>
               <li>Alameda da Fazendinha, 122, B7 · Condomínio Nossa Fazenda · Esmeraldas, MG · CEP 32809-234</li>
             </ul>

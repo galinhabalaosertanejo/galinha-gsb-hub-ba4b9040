@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState, type CSSProperties, type MouseEvent } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState, type CSSProperties } from "react";
 import { SiteLayout } from "@/components/site/site-layout";
 import { useWhatsapp } from "@/components/site/page-kit";
 import { Palavras } from "@/components/criatorio/pagina-topo";
@@ -7,13 +7,14 @@ import { Penas } from "@/components/criatorio/penas";
 import { listPosts } from "@/lib/posts";
 import { listCategories } from "@/lib/categories";
 import { PLANTEL, ordemDoPlantel } from "@/lib/criatorio";
+import { fraseAviso, fraseCompra } from "@/lib/compra";
 import { trackEvent } from "@/lib/analytics";
 import { plainText, truncate } from "@/lib/seo";
 
-// Trazido do pacote "Site GSB BH Criatório" com os mesmos textos e classes
-// (estilo em styles/criatorio.css).
-// Preço, situação e anúncios novos vêm do painel; os textos
-// e fotos das aves do plantel, de src/lib/criatorio.ts.
+// Loja: um cartão por produto, com compra direta pelo WhatsApp (frase pronta em
+// lib/compra.ts) e, embaixo, um pedido com vários produtos. Estilo em
+// styles/loja.css. Preço, situação e anúncios novos vêm do painel; os textos e
+// fotos das aves do plantel, de lib/criatorio.ts.
 
 type CatalogSearch = { q?: string; cat?: string };
 
@@ -58,12 +59,29 @@ export const Route = createFileRoute("/catalogo/")({
 const reais = (v: number) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: Number.isInteger(v) ? 0 : 2 });
 
+const MAX = 50;
+
+/** Botões de menos e mais, com a quantidade no meio. */
+function Quantidade({ nome, valor, min, mudar }: { nome: string; valor: number; min: number; mudar: (v: number) => void }) {
+  return (
+    <div className="lj-qtd" role="group" aria-label={`Quantidade de ${nome}`}>
+      <button type="button" aria-label={`Diminuir ${nome}`} disabled={valor <= min} onClick={() => mudar(valor - 1)}>−</button>
+      <output aria-live="polite">{valor}</output>
+      <button type="button" aria-label={`Aumentar ${nome}`} disabled={valor >= MAX} onClick={() => mudar(valor + 1)}>+</button>
+    </div>
+  );
+}
+
+const Zap = () => <svg aria-hidden="true"><use href="#i-zap" /></svg>;
+
+const clicou = (local: string, item?: string) => trackEvent("contact_click", { method: "whatsapp", link_location: local, item });
+
 function Loja() {
   const { posts, categories } = Route.useLoaderData();
   const { href } = useWhatsapp();
+  // Quantidade de cada cartão (começa em 1) e do pedido com vários produtos (começa em 0).
   const [qtd, setQtd] = useState<Record<string, number>>({});
-  const [entrega, setEntrega] = useState("Retirada no criatório, em Esmeraldas, MG");
-  const [cidade, setCidade] = useState("");
+  const [pedido, setPedido] = useState<Record<string, number>>({});
 
   const produtos = posts
     .filter((p) => p.status !== "DRAFT")
@@ -73,7 +91,10 @@ function Loja() {
       const titulo = plainText(p.title);
       return {
         id: p.id,
+        slug: p.slug,
+        title: p.title,
         nome: ave && titulo === ave.titulo ? ave.nome : titulo,
+        alt: ave?.alt ?? titulo,
         categoria: categories.find((c) => c.id === p.category)?.label ?? "",
         preco: p.price ?? 0,
         foto: p.images[0],
@@ -83,76 +104,101 @@ function Loja() {
         esgotado: p.status === "SOLD" || p.inStock === false,
       };
     });
-  const mudar = (id: string, n: number) => setQtd((q) => ({ ...q, [id]: Math.max(0, Math.min(50, (q[id] ?? 0) + n)) }));
-
-  const itens = produtos.filter((p) => qtd[p.id]);
-  const total = itens.reduce((s, p) => s + qtd[p.id] * p.preco, 0);
-  const mensagem = [
-    "Olá! Quero reservar pelo site do GSB BH Criatório:",
-    ...itens.map((p) => `• ${qtd[p.id]} × ${p.nome} (${reais(p.preco)} por ${p.unidade})`),
-    `Total estimado: ${reais(total)}`,
-    `Recebimento: ${entrega}`,
-    ...(cidade.trim() ? [`Cidade: ${cidade.trim()}`] : []),
-  ].join("\n");
-  const enviar = (e: MouseEvent) => {
-    if (!itens.length) return e.preventDefault();
-    trackEvent("contact_click", { method: "whatsapp", link_location: "lista_de_reserva" });
-  };
+  const disponiveis = produtos.filter((p) => !p.esgotado);
+  const itens = disponiveis.filter((p) => pedido[p.id]);
+  const total = itens.reduce((s, p) => s + pedido[p.id] * p.preco, 0);
+  const frasePedido = fraseCompra(...itens.map((item) => ({ item, qtd: pedido[item.id] })));
 
   return (
     <SiteLayout pacote>
-      <section className="pagina-topo">
+      <section className="pagina-topo lj-topo">
         <Penas leve />
         <div className="wrap">
-          <span className="eyebrow">Loja do plantel</span>
-          <h1><Palavras texto="Genética GSB" destaque="direto do criatório." /></h1>
-          <p className="lead">Ovos férteis, pintinhos, galinhas e reprodutores do plantel do GSB BH. Monte sua lista de reserva e confirme no WhatsApp com o criatório: disponibilidade, envio ou retirada e documentação.</p>
+          <div>
+            <span className="eyebrow">Loja do plantel</span>
+            <h1><Palavras texto="Escolha e compre" destaque="direto do criatório." /></h1>
+          </div>
+          <ol className="lj-passos">
+            <li><b>1</b><span>Escolha o produto e a quantidade</span></li>
+            <li><b>2</b><span>Toque em Comprar no WhatsApp</span></li>
+            <li><b>3</b><span>Envie a mensagem pronta e combine a entrega</span></li>
+          </ol>
         </div>
       </section>
-      <section className="secao" style={{ paddingTop: "60px" }}>
-        <div className="wrap loja">
-          <div className="produtos" id="produtos">
-            {produtos.map((p, i) => (
-              <article key={p.id} className="produto" data-reveal style={{ "--d": i } as CSSProperties}>
-                <div className="foto">
-                  <span className="disp">{p.esgotado ? "Esgotado" : "Sob consulta"}</span>
-                  <img src={p.foto} alt={p.nome} loading="lazy" />
-                </div>
-                <div className="txt">
-                  <span className="cat" style={{ justifySelf: "start" }}>{p.categoria}</span>
-                  <h3>{p.nome}</h3>
-                  <div className="preco">{p.preco ? reais(p.preco) : "Sob consulta"} <small>por {p.unidade}</small></div>
-                  <p>{p.texto}</p>
-                  {p.obs && <p className="obs">{p.obs}</p>}
-                  <div className="qtd" role="group" aria-label={`Quantidade de ${p.nome}`}>
-                    <button type="button" aria-label="Diminuir" onClick={() => mudar(p.id, -1)}>−</button>
-                    <output aria-live="polite">{qtd[p.id] ?? 0}</output>
-                    <button type="button" aria-label="Aumentar" onClick={() => mudar(p.id, 1)}>+</button>
+
+      <section className="secao lj-vitrine">
+        <div className="wrap">
+          <div className="lj-grade">
+            {produtos.map((p, i) => {
+              const n = qtd[p.id] ?? 1;
+              return (
+                <article key={p.id} id={p.slug} className={p.esgotado ? "lj-item esgotado" : "lj-item"} data-reveal style={{ "--d": i } as CSSProperties}>
+                  <Link to="/catalogo/$slug" params={{ slug: p.slug }} className="lj-foto" aria-label={`Ver detalhes de ${p.nome}`}>
+                    <img src={p.foto} alt={p.alt} width={600} height={600} loading={i < 2 ? "eager" : "lazy"} decoding="async" />
+                    {p.esgotado && <span className="lj-selo">Esgotado</span>}
+                  </Link>
+                  <div className="lj-info">
+                    <small>{p.categoria}</small>
+                    <h2>{p.nome}</h2>
+                    <p className="lj-preco">{p.preco ? reais(p.preco) : "Sob consulta"} <span>por {p.unidade}</span></p>
+                    <p className="lj-texto">{p.texto}</p>
                   </div>
-                </div>
-              </article>
-            ))}
+                  <div className="lj-acao">
+                    {p.esgotado ? (
+                      <a className="btn lj-avise" href={href(fraseAviso(p))} target="_blank" rel="noopener noreferrer" onClick={() => clicou("loja_avise", p.slug)}>
+                        Avise-me quando voltar
+                      </a>
+                    ) : (
+                      <>
+                        <div className="lj-linha">
+                          <Quantidade nome={p.nome} valor={n} min={1} mudar={(v) => setQtd({ ...qtd, [p.id]: v })} />
+                          {p.preco > 0 && n > 1 && <span className="lj-sub">{reais(n * p.preco)}</span>}
+                        </div>
+                        <a className="btn lj-comprar" href={href(fraseCompra({ item: p, qtd: n }))} target="_blank" rel="noopener noreferrer" aria-label={`Comprar ${p.nome} no WhatsApp`} onClick={() => clicou("loja_comprar", p.slug)}>
+                          <Zap />Comprar no WhatsApp
+                        </a>
+                      </>
+                    )}
+                    {p.obs && (
+                      <details>
+                        <summary>Saiba antes de comprar</summary>
+                        <p>{p.obs}</p>
+                      </details>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
-          <aside className="reserva" aria-labelledby="t-reserva">
-            <h3 id="t-reserva">Sua lista de reserva</h3>
-            <ul id="itens">
-              {itens.map((p) => (
-                <li key={p.id}><span>{qtd[p.id]} × {p.nome}</span><b>{reais(qtd[p.id] * p.preco)}</b></li>
-              ))}
-              {!itens.length && <li><span>Nenhum item ainda</span></li>}
-            </ul>
-            <div className="total">
-              <span>Total estimado</span>
-              <b id="total">{reais(total)}</b>
-            </div>
-            <label>Como prefere receber? <select id="entrega" value={entrega} onChange={(e) => setEntrega(e.target.value)}>
-  <option>Retirada no criatório, em Esmeraldas, MG</option>
-  <option>Envio combinado com o criatório</option>
-</select></label>
-            <label>Sua cidade e estado <input id="cidade" value={cidade} onChange={(e) => setCidade(e.target.value)} type="text" placeholder="Ex.: Belo Horizonte, MG" autoComplete="address-level2" /></label>
-            <a className="btn zap" id="enviar" href={href(mensagem)} target="_blank" rel="noopener" aria-disabled={!itens.length} onClick={enviar}>Reservar pelo WhatsApp</a>
-            <p className="aviso">Preços e disponibilidade são confirmados na conversa, e a reserva só vale depois da confirmação do criatório. As fotos são do plantel do GSB BH e têm caráter ilustrativo. Ao enviar, você abre uma conversa no WhatsApp com os dados acima; nada fica salvo neste site (LGPD, art. 7º, V).</p>
-          </aside>
+
+          {disponiveis.length > 1 && (
+            <section className="lj-pedido" aria-labelledby="t-pedido" data-reveal>
+              <div>
+                <h2 id="t-pedido">Quer levar mais de um?</h2>
+                <p>Marque as quantidades e mande tudo em uma mensagem só.</p>
+              </div>
+              <ul>
+                {disponiveis.map((p) => (
+                  <li key={p.id} className={pedido[p.id] ? "on" : undefined}>
+                    <img src={p.foto} alt="" width={56} height={56} loading="lazy" />
+                    <span><b>{p.nome}</b><small>{p.preco ? `${reais(p.preco)} por ${p.unidade}` : "Sob consulta"}</small></span>
+                    <Quantidade nome={`${p.nome} no pedido`} valor={pedido[p.id] ?? 0} min={0} mudar={(v) => setPedido({ ...pedido, [p.id]: v })} />
+                  </li>
+                ))}
+              </ul>
+              <div className="lj-fecha">
+                <p>Total estimado <b aria-live="polite">{reais(total)}</b></p>
+                {itens.length ? (
+                  <a className="btn lj-comprar" href={href(frasePedido)} target="_blank" rel="noopener noreferrer" onClick={() => clicou("loja_pedido")}>
+                    <Zap />Comprar tudo no WhatsApp
+                  </a>
+                ) : (
+                  <button className="btn lj-comprar" type="button" disabled><Zap />Comprar tudo no WhatsApp</button>
+                )}
+              </div>
+            </section>
+          )}
+          <p className="lj-aviso">Preços e disponibilidade são confirmados na conversa, e a compra só vale depois da confirmação do criatório. As fotos são do plantel do GSB BH e têm caráter ilustrativo. Nada do que você escolhe aqui fica salvo neste site.</p>
         </div>
       </section>
       <section className="secao papel">

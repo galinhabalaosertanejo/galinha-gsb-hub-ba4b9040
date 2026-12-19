@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { Post } from "./mock-store";
 import { formatBRL } from "@/lib/format";
+import { ABERTURA_PEDIDO } from "@/lib/compra";
 
 // ---------------------------------------------------------------------------
 // Cliente / carrinho / pedidos — estado mockado no navegador.
@@ -193,7 +194,7 @@ export function buildOrderMessage(items: CartItem[]): string {
     (i) => `• ${i.title} — ${i.quantity}x (${formatBRL((i.price * i.quantity))})`,
   );
   return [
-    "Olá! Gostaria de confirmar o pedido abaixo:",
+    ABERTURA_PEDIDO,
     "",
     ...lines,
     "",

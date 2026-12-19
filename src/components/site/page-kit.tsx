@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useSettingsQuery, EMPTY_SETTINGS } from "@/lib/hooks/use-settings";
+import { fraseAviso, fraseCompra } from "@/lib/compra";
 import { whatsappHref, type SiteSettings } from "@/lib/mock-store";
 import { plainText } from "@/lib/seo";
 import { formatBRL } from "@/lib/format";
@@ -144,7 +145,7 @@ export function ProductCard({ p, category }: { p: ProductLike; category?: string
   const { href } = useWhatsapp();
   const esgotado = p.status === "SOLD" || p.inStock === false;
   const nome = plainText(p.title);
-  const acao = href(esgotado ? `Olá! Gostaria de ser avisado quando houver reposição de: ${nome}` : `Olá! Gostaria de reservar: ${nome}`);
+  const acao = href(esgotado ? fraseAviso(p) : fraseCompra({ item: p, qtd: 1 }));
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-[20px] border border-border bg-card transition duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[var(--shadow-card)]">
       <Link to="/catalogo/$slug" params={{ slug: p.slug }} className="group relative block overflow-hidden bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -180,7 +181,7 @@ export function ProductCard({ p, category }: { p: ProductLike; category?: string
               esgotado ? "bg-muted hover:brightness-95" : "bg-accent text-accent-foreground hover:brightness-105"
             }`}
           >
-            {esgotado ? "Avise-me" : "Reservar"}
+            {esgotado ? "Avise-me" : "Comprar"}
           </a>
         </div>
       </div>
