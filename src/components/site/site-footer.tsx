@@ -29,7 +29,7 @@ export function SiteFooter() {
               <li><Link to="/">Início</Link></li>
               <li><Link to="/sobre">Institucional</Link></li>
               <li><Link to="/blog">Blog</Link></li>
-              <li><a href="/guia-completo-galinha-gsb-sertaneja-balao.pdf" target="_blank" rel="noopener">Guia da GSB em PDF</a></li>
+              <li><a href="/guia-completo-galinha-gsb-sertaneja-balao.pdf" target="_blank" rel="noopener">Guia da Galinha GSB em PDF<span style={{ display: "block", fontSize: "13px", opacity: 0.8 }}>Grátis e aberto a todos: clique para ler</span></a></li>
               <li><Link to="/catalogo">Loja</Link></li>
             </ul>
           </div>
