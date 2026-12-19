@@ -43,12 +43,12 @@ describe("dark mode", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 
-  it("respeita a preferência do sistema quando não há escolha salva", () => {
+  it("abre no claro mesmo com o aparelho no modo escuro", () => {
     const spy = vi
       .spyOn(window, "matchMedia")
       .mockReturnValue({ matches: true } as unknown as MediaQueryList);
     runInitScript();
-    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
     spy.mockRestore();
   });
 

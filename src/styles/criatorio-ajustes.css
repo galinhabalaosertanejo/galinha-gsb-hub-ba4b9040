@@ -1,6 +1,7 @@
 /* Ajustes próprios deste site para as páginas do pacote do GSB BH.
    O visual em si está em criatorio.css (gerado). */
 
+/* Ritmo das animações (ver lib/ritmo.ts). */
 :root { --slow: 2.2; }
 html:has(.gsbbh) { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 

@@ -1,12 +1,12 @@
 // Gráficos em SVG da página Institucional (pacote "Site GSB BH Criatório").
 // Cada função desenha dentro da caixa e anima quando ela dispara o evento "visto".
 
-import { duracao } from "@/lib/lento";
+import { DURACAO } from "@/lib/ritmo";
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
 export function animar(dur: number, cb: (k: number) => void, ease?: (t: number) => number) {
   const e = ease || easeOut;
-  const total = dur * duracao();
+  const total = dur * DURACAO;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { cb(1); return; }
   const t0 = performance.now();
   (function passo(t: number) {

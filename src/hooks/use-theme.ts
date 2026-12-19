@@ -57,5 +57,9 @@ export function useTheme() {
   };
 }
 
-/** Script executado antes da hidratação para evitar flash e perda do tema. */
-export const THEME_INIT_SCRIPT = `(function(){try{var k=localStorage.getItem('${KEY}');var d=k?k==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+/**
+ * Script executado antes da hidratação para evitar flash e perda do tema.
+ * O padrão é o claro, mesmo com o aparelho no escuro: o escuro só vale para
+ * quem escolheu no botão do cabeçalho.
+ */
+export const THEME_INIT_SCRIPT = `(function(){try{var d=localStorage.getItem('${KEY}')==='dark';document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;

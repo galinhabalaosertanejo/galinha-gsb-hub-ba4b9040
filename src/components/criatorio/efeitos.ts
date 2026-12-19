@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { ritmo } from "@/lib/lento";
 import { animar, fmt, graficos } from "./graficos";
 
 // Movimentos da página Institucional. Tudo é ligado dentro do elemento raiz e
@@ -55,7 +54,7 @@ function ligarCiclo(ciclo: HTMLElement): () => void {
   };
   let rodando = false;
   const laco = () => {
-    atual += (alvo - atual) * (ritmo() < 1 ? 0.045 : 0.12);
+    atual += (alvo - atual) * 0.045;
     desenhar(atual);
     if (rodando) requestAnimationFrame(laco);
   };
