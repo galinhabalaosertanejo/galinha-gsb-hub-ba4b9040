@@ -9,7 +9,7 @@ import { formatBRL } from "@/lib/format";
 import { SITE_URL, plainText } from "@/lib/seo";
 import { PropagandaAlimentador } from "@/components/site/propaganda";
 import { fraseAviso, fraseCompra } from "@/lib/compra";
-import { PLANTEL, criatorioJsonLd } from "@/lib/criatorio";
+import { PLANTEL, criatorioJsonLd, ehFotoDoPlantel } from "@/lib/criatorio";
 import { ARTIGO_PRINCIPAL, cartoesDoBlog, diaEMes } from "@/lib/criatorio-blog";
 
 // Trazido do pacote "Site GSB BH Criatório" com os mesmos textos e classes
@@ -104,7 +104,7 @@ function Home() {
           <div className="ini-catalogo">
             {produtos.map((p) => (
               <article key={p.id} data-grupo={PLANTEL[p.slug]?.grupo ?? "outros"}>
-                <Link to="/catalogo/$slug" params={{ slug: p.slug }} className="foto">
+                <Link to="/catalogo/$slug" params={{ slug: p.slug }} className={ehFotoDoPlantel(p.images[0]) ? "foto" : "foto recorte"}>
                   {esgotado(p) && <span>Esgotado</span>}
                   <img src={p.images[0]} alt={PLANTEL[p.slug]?.alt ?? plainText(p.title)} width={960} height={1200} loading="lazy" decoding="async" />
                 </Link>
@@ -121,7 +121,7 @@ function Home() {
               </article>
             ))}
           </div>
-          <p className="ini-nota">Fotos do plantel do GSB BH, com caráter ilustrativo. Preços e disponibilidade são confirmados no atendimento.</p>
+          <p className="ini-nota">Imagens ilustrativas. Preços e disponibilidade são confirmados no atendimento.</p>
           <div className="ini-selos">
             <div>
               <h3>Procedência conhecida</h3>

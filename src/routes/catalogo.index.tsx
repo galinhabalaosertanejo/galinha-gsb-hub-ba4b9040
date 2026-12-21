@@ -6,7 +6,7 @@ import { Palavras } from "@/components/criatorio/pagina-topo";
 import { Penas } from "@/components/criatorio/penas";
 import { listPosts } from "@/lib/posts";
 import { listCategories } from "@/lib/categories";
-import { PLANTEL, ordemDoPlantel } from "@/lib/criatorio";
+import { PLANTEL, ordemDoPlantel, ehFotoDoPlantel } from "@/lib/criatorio";
 import { fraseAviso, fraseCompra } from "@/lib/compra";
 import { trackEvent } from "@/lib/analytics";
 import { plainText, truncate } from "@/lib/seo";
@@ -134,7 +134,7 @@ function Loja() {
               const n = qtd[p.id] ?? 1;
               return (
                 <article key={p.id} id={p.slug} className={p.esgotado ? "lj-item esgotado" : "lj-item"} data-reveal style={{ "--d": i } as CSSProperties}>
-                  <Link to="/catalogo/$slug" params={{ slug: p.slug }} className="lj-foto" aria-label={`Ver detalhes de ${p.nome}`}>
+                  <Link to="/catalogo/$slug" params={{ slug: p.slug }} className={ehFotoDoPlantel(p.foto) ? "lj-foto" : "lj-foto recorte"} aria-label={`Ver detalhes de ${p.nome}`}>
                     <img src={p.foto} alt={p.alt} width={600} height={600} loading={i < 2 ? "eager" : "lazy"} decoding="async" />
                     {p.esgotado && <span className="lj-selo">Esgotado</span>}
                   </Link>
@@ -182,7 +182,7 @@ function Loja() {
               <ul>
                 {disponiveis.map((p) => (
                   <li key={p.id} className={pedido[p.id] ? "on" : undefined}>
-                    <img src={p.foto} alt="" width={56} height={56} loading="lazy" />
+                    <img src={p.foto} alt="" width={56} height={56} loading="lazy" className={ehFotoDoPlantel(p.foto) ? undefined : "recorte"} />
                     <span><b>{p.nome}</b><small>{p.preco ? `${reais(p.preco)} por ${p.unidade}${p.frete ? ", frete incluso" : ""}` : "Sob consulta"}</small></span>
                     <Quantidade nome={`${p.nome} no pedido`} valor={pedido[p.id] ?? 0} min={0} mudar={(v) => setPedido({ ...pedido, [p.id]: v })} />
                   </li>
@@ -200,7 +200,7 @@ function Loja() {
               </div>
             </section>
           )}
-          <p className="lj-aviso">Preços e disponibilidade são confirmados na conversa, e a compra só vale depois da confirmação do criatório. As fotos são do plantel do GSB BH e têm caráter ilustrativo. Nada do que você escolhe aqui fica salvo neste site.</p>
+          <p className="lj-aviso">Preços e disponibilidade são confirmados na conversa, e a compra só vale depois da confirmação do criatório. As imagens dos produtos são ilustrativas. Nada do que você escolhe aqui fica salvo neste site.</p>
         </div>
       </section>
       <section className="secao papel">

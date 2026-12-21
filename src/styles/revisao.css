@@ -74,3 +74,27 @@
   :where(.gsbbh) .pg-alta b { display: grid; place-items: center; min-height: 50px; margin-top: 4px; border-radius: 99px; background: #eeab3c; color: #10301c; font-size: 17px; font-weight: 700; }
   :where(.gsbbh) .pg-alta small { font-size: 13.5px; opacity: 0.85; }
 }
+
+/* ─── Imagens recortadas dos produtos (fundo transparente) ─────────────────────
+   Aparecem inteiras, centralizadas sobre um fundo claro suave, em vez de serem
+   cortadas para preencher o quadro como as fotos do plantel. */
+:where(.gsbbh) .ini-catalogo .foto.recorte,
+:where(.gsbbh) .lj-foto.recorte {
+  background: radial-gradient(70% 60% at 50% 55%, #fffaf0 0%, #f6ecd8 62%, #ecdcbc 100%);
+}
+:where(.gsbbh) .ini-catalogo .foto.recorte img,
+:where(.gsbbh) .lj-foto.recorte img {
+  object-fit: contain;
+  object-position: 50% 60%;
+  padding: 7% 9% 5%;
+  filter: drop-shadow(0 14px 14px rgba(60, 40, 10, 0.22));
+}
+:where(.gsbbh) .lj-item.esgotado .lj-foto.recorte img { filter: grayscale(0.8) drop-shadow(0 14px 14px rgba(60, 40, 10, 0.22)); }
+:where(.gsbbh) .lj-pedido li img.recorte { object-fit: contain; padding: 4px; background: #f6ecd8; }
+:root.dark :where(.gsbbh) .ini-catalogo .foto.recorte,
+:root.dark :where(.gsbbh) .lj-foto.recorte {
+  background: radial-gradient(70% 60% at 50% 55%, #2f4a37 0%, #1d3326 65%, #142619 100%);
+}
+:root.dark :where(.gsbbh) .ini-catalogo .foto.recorte img,
+:root.dark :where(.gsbbh) .lj-foto.recorte img { filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.45)); }
+:root.dark :where(.gsbbh) .lj-pedido li img.recorte { background: #1d3326; }
