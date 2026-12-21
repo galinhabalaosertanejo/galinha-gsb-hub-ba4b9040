@@ -36,16 +36,8 @@ writeFileSync(`${OUT}/functions/ssr.func/adapter.mjs`, `
 import serverModule from './server.js';
 
 export default async function handler(req, res) {
-  // Captura console.error do server.ts para expor o erro real no HTML (debug temporário)
-  const errorLogs = [];
-  const _orig = console.error.bind(console);
-  console.error = (...args) => {
-    errorLogs.push(args.map(a =>
-      a instanceof Error ? (a.stack || a.message) : String(a)
-    ).join('\\n'));
-    _orig(...args);
-  };
-
+  // Erros ficam só no log da Vercel. Antes, em caso de falha, o texto técnico do
+  // erro era anexado à página e qualquer visitante podia lê-lo.
   try {
     const protocol = req.headers['x-forwarded-proto'] || 'https';
     const host     = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
@@ -72,27 +64,21 @@ export default async function handler(req, res) {
     });
 
     const response = await serverModule.fetch(request, {}, { waitUntil: () => {} });
-    console.error = _orig;
 
     res.statusCode = response.status;
-    for (const [k, v] of response.headers.entries()) res.setHeader(k, v);
-
-    const bodyBuf = Buffer.from(await response.arrayBuffer());
-
-    // Em caso de 500, anexa o erro real como comentário HTML para diagnóstico
-    if (response.status >= 500 && errorLogs.length > 0) {
-      const errText = errorLogs.join(' | ').replace(/-->/g, '-->');
-      const debug = Buffer.from('\\n<!-- SSR_ERROR: ' + errText + ' -->', 'utf-8');
-      res.end(Buffer.concat([bodyBuf, debug]));
-    } else {
-      res.end(bodyBuf);
+    for (const [k, v] of response.headers.entries()) {
+      if (k !== 'set-cookie') res.setHeader(k, v);
     }
+    // Vários cookies na mesma resposta (ex.: login) precisam ir todos juntos.
+    const cookies = response.headers.getSetCookie?.() ?? [];
+    if (cookies.length) res.setHeader('set-cookie', cookies);
+
+    res.end(Buffer.from(await response.arrayBuffer()));
   } catch (e) {
-    console.error = _orig;
+    console.error('[adapter]', e);
     res.statusCode = 500;
     res.setHeader('content-type', 'text/html; charset=utf-8');
-    res.end('<pre style="padding:2rem;font-family:monospace">Adapter error:\\n' +
-      (e.stack || e.message || String(e)) + '</pre>');
+    res.end('<!doctype html><meta charset="utf-8"><title>Erro</title><p style="font-family:sans-serif;padding:2rem">Ocorreu um erro. Tente novamente em instantes.</p>');
   }
 }
 `);
@@ -128,6 +114,16 @@ writeFileSync(`${OUT}/functions/ssr.func/.vc-config.json`, JSON.stringify({
 writeFileSync(`${OUT}/config.json`, JSON.stringify({
   version: 3,
   routes: [
+    // Cabeçalhos de proteção também nas fotos, PDF e arquivos fixos
+    {
+      src: '/(.*)',
+      headers: {
+        'x-content-type-options': 'nosniff',
+        'x-frame-options': 'SAMEORIGIN',
+        'referrer-policy': 'strict-origin-when-cross-origin',
+      },
+      continue: true,
+    },
     {
       src: '^/assets/(.+)',
       headers: { 'cache-control': 'public, max-age=31536000, immutable' },

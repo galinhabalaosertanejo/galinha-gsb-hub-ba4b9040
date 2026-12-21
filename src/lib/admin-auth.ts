@@ -3,6 +3,9 @@ import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { getCookie, setCookie, deleteCookie } from "@tanstack/react-start/server";
 import { prisma } from "./prisma";
+import { b64url, hmac, safeEqual, exigirLimite, MIN } from "./seguranca";
+
+const utf8 = new TextEncoder();
 
 // ─── Sessão assinada ──────────────────────────────────────────────────────────
 // Antes o cookie guardava o próprio ID do admin: quem o obtivesse tinha acesso
@@ -19,46 +22,6 @@ import { prisma } from "./prisma";
 
 const COOKIE = "admin_session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias
-
-function sessionSecret(): string {
-  // Mesmos nomes que o Better Auth aceita (ele já exige um deles em produção).
-  const secret =
-    process.env.ADMIN_SESSION_SECRET || process.env.BETTER_AUTH_SECRET || process.env.AUTH_SECRET;
-  if (!secret || secret.length < 16) {
-    throw new Error("ADMIN_SESSION_SECRET/BETTER_AUTH_SECRET ausente — configure na Vercel.");
-  }
-  return secret;
-}
-
-const b64url = {
-  encode: (bytes: Uint8Array) =>
-    btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
-  decode: (s: string) => {
-    const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
-    return Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  },
-};
-const utf8 = new TextEncoder();
-
-async function hmac(message: string): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    utf8.encode(sessionSecret()),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, utf8.encode(message));
-  return b64url.encode(new Uint8Array(sig));
-}
-
-/** Comparação em tempo constante (evita descobrir a assinatura medindo o tempo). */
-function safeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
 
 async function createSessionToken(adminId: string, passwordHash: string): Promise<string> {
   const exp = Date.now() + SESSION_TTL_MS;
@@ -118,8 +81,14 @@ export async function requireAdmin(): Promise<{ id: string; email: string }> {
 const DUMMY_HASH = "$2b$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012345";
 
 export const adminLogin = createServerFn({ method: "POST" })
-  .validator(z.object({ email: z.string().email(), password: z.string().min(1) }))
+  .validator(z.object({ email: z.string().email().max(200), password: z.string().min(1).max(200) }))
   .handler(async ({ data }) => {
+    // Trava quem tenta adivinhar a senha: 8 tentativas a cada 15 min por IP.
+    try {
+      await exigirLimite("admin-login", 8, 15 * MIN);
+    } catch (err) {
+      return { ok: false as const, error: (err as Error).message };
+    }
     try {
       const admin = await prisma.admin.findUnique({ where: { email: data.email.toLowerCase() } });
 

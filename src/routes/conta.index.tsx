@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/site-layout";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useShop } from "@/lib/shop-store";
-import { getCustomerProfile, updateCustomerProfile, syncBetterAuthUser, changeCustomerPassword } from "@/lib/customers";
+import { getCustomerProfile, updateCustomerProfile, syncBetterAuthUser, changeCustomerPassword, logoutCustomerSession } from "@/lib/customers";
 import { authClient } from "@/lib/auth-client";
 import { formatBRL } from "@/lib/format";
 
@@ -139,7 +139,15 @@ function Account() {
   useEffect(() => {
     if (!id || profileLoaded) return;
     setProfileLoaded(true);
-    getCustomerProfile({ data: { id } }).then((p) => {
+    getCustomerProfile({ data: {} }).then((p) => {
+      // Sem sessão válida no servidor (ex.: login feito antes da sessão segura):
+      // limpa o login local para a pessoa entrar de novo.
+      if (!p) {
+        logoutCustomer();
+        synced.current = false;
+        setProfileLoaded(false);
+        return;
+      }
       setProfile({
         name:    p?.name    ?? me?.name    ?? "",
         email:   p?.email   ?? me?.email   ?? "",
@@ -151,7 +159,7 @@ function Account() {
         zip:     p?.zip     ?? "",
       });
     }).catch(console.error);
-  }, [id, profileLoaded, me]);
+  }, [id, profileLoaded, me, logoutCustomer]);
 
   const myOrders = orders.filter((o) => o.customer.email === (profile?.email || me?.email));
 
@@ -226,6 +234,7 @@ function Account() {
 
   const handleLogout = () => {
     logoutCustomer();
+    logoutCustomerSession().catch(() => {});
     // Encerra também sessão Better Auth (se existir)
     authClient.signOut().catch(() => {});
     toast.success("Sessão encerrada.");

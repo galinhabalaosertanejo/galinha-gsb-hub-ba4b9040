@@ -237,7 +237,7 @@ export const deleteBlogPost = createServerFn({ method: "POST" })
 // ----------------------------------------------------------------- Blog Likes
 
 export const getBlogLikeSummary = createServerFn({ method: "GET" })
-  .validator(z.object({ postId: z.string(), ownerKey: z.string() }))
+  .validator(z.object({ postId: z.string().max(64), ownerKey: z.string().max(100) }))
   .handler(async ({ data }) => {
     const [count, mine] = await Promise.all([
       prisma.blogLike.count({ where: { blogPostId: data.postId } }),
@@ -247,7 +247,7 @@ export const getBlogLikeSummary = createServerFn({ method: "GET" })
   });
 
 export const toggleBlogLike = createServerFn({ method: "POST" })
-  .validator(z.object({ postId: z.string(), ownerKey: z.string() }))
+  .validator(z.object({ postId: z.string().max(64), ownerKey: z.string().max(100) }))
   .handler(async ({ data }) => {
     const existing = await prisma.blogLike.findUnique({
       where: { blogPostId_ownerKey: { blogPostId: data.postId, ownerKey: data.ownerKey } },
