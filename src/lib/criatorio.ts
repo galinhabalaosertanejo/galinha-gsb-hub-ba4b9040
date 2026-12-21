@@ -150,8 +150,20 @@ export function ordemDoPlantel(slug: string): number {
   return i < 0 ? Infinity : i;
 }
 
-/** Troca a ilustração antiga do anúncio pela foto do plantel do GSB BH. */
+/** Fotos do plantel que já foram a imagem principal dos produtos e ficaram
+ *  gravadas no banco — também trocadas pela imagem atual de cada produto. */
+const FOTOS_ANTERIORES: Record<string, string> = {
+  "/criatorio/h-ovos.jpg": "ovos-ferteis-duzia",
+  "/criatorio/ninhada-2023.jpg": "pintinho-gsb",
+  "/criatorio/frango-agp.jpg": "galo-gsb",
+  "/criatorio/franga-mestre.jpg": "galinha-gsb",
+};
+
+/** Troca a imagem gravada no anúncio (ilustração antiga ou foto anterior) pela imagem atual do produto. */
 export function fotoAtual(url: string): string {
+  const caminho = url.replace(/^https?:\/\/[^/]+/, "").split("?")[0];
+  const anterior = FOTOS_ANTERIORES[caminho];
+  if (anterior && PLANTEL[anterior]) return PLANTEL[anterior].foto;
   return Object.values(PLANTEL).find((p) => url.includes(p.antiga))?.foto ?? url;
 }
 
