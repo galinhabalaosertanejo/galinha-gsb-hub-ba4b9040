@@ -47,3 +47,32 @@
   :where(.gsbbh) .ia-item strong { font-size: 16px; }
   :where(.gsbbh) .ia-temas span { width: 100%; }
 }
+
+/* Destaque que troca sozinho (artigos-destaque.tsx) */
+:where(.gsbbh) .ia-roda { position: relative; display: grid; }
+:where(.gsbbh) .ia-capa img { opacity: 0; transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+:where(.gsbbh) .ia-capa img.ia-vez { opacity: 1; }
+:where(.gsbbh) .ia-capa img:not([data-foto]) { object-position: 50% 40%; }
+:where(.gsbbh) .ia-capa span { z-index: 1; }
+:where(.gsbbh) .ia-txt { display: grid; }
+:where(.gsbbh) .ia-txt > div { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.5s var(--ease), visibility 0s 0.5s; }
+:where(.gsbbh) .ia-txt > div.ia-vez { opacity: 1; visibility: visible; transition: opacity 0.5s var(--ease) 0.1s, visibility 0s; }
+:where(.gsbbh) .ia-txt > .ia-ler { grid-area: 2 / 1; justify-self: start; }
+:where(.gsbbh) .ia-controles { position: absolute; right: 22px; bottom: 20px; display: flex; align-items: center; gap: 2px; }
+:where(.gsbbh) .ia-ponto { display: grid; place-items: center; width: 22px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+:where(.gsbbh) .ia-ponto::before { content: ""; grid-area: 1 / 1; width: 8px; height: 8px; border-radius: 99px; background: var(--tinta-2); opacity: 0.35; transition: width 0.3s var(--ease), background 0.3s, opacity 0.3s; }
+:where(.gsbbh) .ia-ponto:hover::before { background: var(--mata-3); opacity: 0.5; }
+:where(.gsbbh) .ia-ponto.ia-vez { width: 40px; }
+:where(.gsbbh) .ia-ponto.ia-vez::before { width: 30px; background: var(--creme-2); opacity: 1; }
+:where(.gsbbh) .ia-ponto i { grid-area: 1 / 1; justify-self: start; margin-left: 5px; width: 0; height: 8px; border-radius: 99px; background: var(--mata-3); animation: ia-tempo 3s linear forwards; }
+:where(.gsbbh) .ia-ponto i.ia-parada { width: 30px; animation: none; }
+@keyframes ia-tempo { to { width: 30px; } }
+:where(.gsbbh) .ia-pausa { display: grid; place-items: center; width: 44px; height: 44px; margin-left: 4px; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--tinta-2); cursor: pointer; transition: background 0.3s, color 0.3s; }
+:where(.gsbbh) .ia-pausa:hover { background: var(--creme-2); color: var(--tinta); }
+:where(.gsbbh) .ia-pausa svg { width: 14px; height: 14px; fill: currentColor; }
+:where(.gsbbh) .ia-ponto:focus-visible, :where(.gsbbh) .ia-pausa:focus-visible { outline: 2px solid var(--mata-3); outline-offset: -4px; border-radius: 99px; }
+:where(.gsbbh) .ia-lista a { transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.4s var(--ease); }
+:where(.gsbbh) .ia-lista a.ia-vez { border-color: var(--mata-3); box-shadow: inset 0 0 0 1px var(--mata-3); }
+@media (prefers-reduced-motion: reduce) {
+  :where(.gsbbh) .ia-capa img, :where(.gsbbh) .ia-txt > div { transition: none; }
+}
