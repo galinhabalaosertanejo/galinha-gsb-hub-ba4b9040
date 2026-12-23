@@ -1,13 +1,14 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { adminLogout } from "@/lib/admin-auth";
-import { ExternalLink, FileText, GalleryHorizontal, LayoutDashboard, LogOut, MessageSquare, Newspaper, Settings, ShoppingBag, Tags, UserCircle2, Users } from "lucide-react";
+import { ExternalLink, FileText, GalleryHorizontal, LayoutDashboard, LogOut, MessageSquare, MousePointerClick, Newspaper, Settings, ShoppingBag, Tags, UserCircle2, Users } from "lucide-react";
 
 export function AdminShell({ children, title }: { children: ReactNode; title: string }) {
   const router = useRouter();
 
   const nav: Array<{ to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean }> = [
     { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+    { to: "/admin/cliques", label: "Cliques WhatsApp", icon: MousePointerClick },
     { to: "/admin/posts", label: "Anúncios", icon: FileText },
     { to: "/admin/categorias", label: "Categorias", icon: Tags },
     { to: "/admin/blog", label: "Blog", icon: Newspaper },

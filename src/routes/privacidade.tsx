@@ -88,6 +88,11 @@ function Privacidade() {
                   <small>Art. 7º, IX: legítimo interesse · Marco Civil, art. 15</small>
                 </div>
                 <div>
+                  <b>Contagem de cliques no WhatsApp</b>
+                  <span>Saber quantas vezes os botões do WhatsApp são usados e em quais páginas. Sem cookies e sem guardar IP, nome ou telefone: só um código embaralhado que muda todo dia.</span>
+                  <small>Art. 7º, IX: legítimo interesse</small>
+                </div>
+                <div>
                   <b>Dados de venda</b>
                   <span>Emissão de documentos fiscais e sanitários exigidos por lei.</span>
                   <small>Art. 7º, II: obrigação legal</small>

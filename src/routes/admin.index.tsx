@@ -31,11 +31,12 @@ function Dashboard() {
         <Stat label="Pedidos pendentes" value={pending} icon={ShoppingBag} color="text-amber-500" />
         <Stat label="Clientes cadastrados" value={customers.length} icon={Users} color="text-primary" />
       </div>
-      <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <QuickLink to="/admin/posts"    label="Anúncios"   sub="Gerenciar catálogo" />
         <QuickLink to="/admin/blog"     label="Blog"       sub="Gerenciar posts" />
         <QuickLink to="/admin/pedidos"  label="Pedidos"    sub={`${pending} pendente${pending !== 1 ? "s" : ""}`} highlight={pending > 0} />
         <QuickLink to="/admin/clientes" label="Clientes"   sub={`${customers.length} cadastrado${customers.length !== 1 ? "s" : ""}`} />
+        <QuickLink to="/admin/cliques"  label="Cliques no WhatsApp" sub="Quantas pessoas chegaram até você" />
       </div>
       <div className="mt-8 rounded-2xl bg-card p-5 shadow-[var(--shadow-soft)]">
         <div className="mb-3 flex items-center justify-between">

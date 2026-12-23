@@ -5,6 +5,7 @@ import { useSettingsQuery, EMPTY_SETTINGS } from "@/lib/hooks/use-settings";
 import { Instagram, Mail, MapPin, MessageCircle, Youtube } from "lucide-react";
 import { useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { avisarCliqueWhatsapp } from "@/lib/clique-whatsapp";
 import { CONTAINER, PageHero, SectionHeader, btn } from "@/components/site/page-kit";
 
 export const Route = createFileRoute("/contato")({
@@ -55,6 +56,7 @@ function Contact() {
       ? whatsappHref(s as SiteSettings, text)
       : `mailto:${s.email}?subject=${encodeURIComponent("Contato pelo site — " + name.trim())}&body=${encodeURIComponent(text)}`;
     trackEvent(hasWhatsapp ? "generate_lead" : "contact_click", { method: hasWhatsapp ? "whatsapp" : "email", link_location: "/contato#formulario" });
+    if (hasWhatsapp) avisarCliqueWhatsapp(target, "pagina", "(formulário de contato)"); // sem o texto digitado
     window.open(target, "_blank", "noopener,noreferrer");
     setSent(true);
   };

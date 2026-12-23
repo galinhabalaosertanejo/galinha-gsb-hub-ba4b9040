@@ -406,3 +406,23 @@ model Order {
   @@index([customerId])
   @@map("orders")
 }
+
+// ─── Cliques no WhatsApp ──────────────────────────────────────────────────────
+// Um registro por clique em link do WhatsApp no site. Não guarda IP nem nada
+// que identifique a pessoa: "visitante" é um código embaralhado que muda todo
+// dia (serve só para contar pessoas diferentes por dia).
+// A tabela também é criada sozinha pelo site (CREATE TABLE IF NOT EXISTS em
+// src/lib/cliques.ts) — manter os dois iguais.
+model WhatsappClick {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  pagina    String
+  tipo      String
+  produtos  String?
+  local     String
+  celular   Boolean  @default(false)
+  visitante String
+
+  @@index([createdAt])
+  @@map("whatsapp_clicks")
+}

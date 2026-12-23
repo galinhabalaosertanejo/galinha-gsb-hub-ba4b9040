@@ -30,6 +30,7 @@ import { Route as AdminBlogRouteImport } from './routes/admin.blog'
 import { Route as AdminCarrosselRouteImport } from './routes/admin.carrossel'
 import { Route as AdminCategoriasRouteImport } from './routes/admin.categorias'
 import { Route as AdminClientesRouteImport } from './routes/admin.clientes'
+import { Route as AdminCliquesRouteImport } from './routes/admin.cliques'
 import { Route as AdminComentariosRouteImport } from './routes/admin.comentarios'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminPedidosRouteImport } from './routes/admin.pedidos'
@@ -162,6 +163,11 @@ const AdminCategoriasRoute = AdminCategoriasRouteImport.update({
 const AdminClientesRoute = AdminClientesRouteImport.update({
   id: '/clientes',
   path: '/clientes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCliquesRoute = AdminCliquesRouteImport.update({
+  id: '/cliques',
+  path: '/cliques',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminComentariosRoute = AdminComentariosRouteImport.update({
@@ -326,6 +332,7 @@ export interface FileRoutesByFullPath {
   '/admin/carrossel': typeof AdminCarrosselRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
+  '/admin/cliques': typeof AdminCliquesRoute
   '/admin/comentarios': typeof AdminComentariosRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/pedidos': typeof AdminPedidosRoute
@@ -372,6 +379,7 @@ export interface FileRoutesByTo {
   '/admin/carrossel': typeof AdminCarrosselRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
+  '/admin/cliques': typeof AdminCliquesRoute
   '/admin/comentarios': typeof AdminComentariosRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/pedidos': typeof AdminPedidosRoute
@@ -423,6 +431,7 @@ export interface FileRoutesById {
   '/admin/carrossel': typeof AdminCarrosselRoute
   '/admin/categorias': typeof AdminCategoriasRoute
   '/admin/clientes': typeof AdminClientesRoute
+  '/admin/cliques': typeof AdminCliquesRoute
   '/admin/comentarios': typeof AdminComentariosRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/pedidos': typeof AdminPedidosRoute
@@ -476,6 +485,7 @@ export interface FileRouteTypes {
     | '/admin/carrossel'
     | '/admin/categorias'
     | '/admin/clientes'
+    | '/admin/cliques'
     | '/admin/comentarios'
     | '/admin/login'
     | '/admin/pedidos'
@@ -522,6 +532,7 @@ export interface FileRouteTypes {
     | '/admin/carrossel'
     | '/admin/categorias'
     | '/admin/clientes'
+    | '/admin/cliques'
     | '/admin/comentarios'
     | '/admin/login'
     | '/admin/pedidos'
@@ -572,6 +583,7 @@ export interface FileRouteTypes {
     | '/admin/carrossel'
     | '/admin/categorias'
     | '/admin/clientes'
+    | '/admin/cliques'
     | '/admin/comentarios'
     | '/admin/login'
     | '/admin/pedidos'
@@ -779,6 +791,13 @@ declare module '@tanstack/react-router' {
       path: '/clientes'
       fullPath: '/admin/clientes'
       preLoaderRoute: typeof AdminClientesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/cliques': {
+      id: '/admin/cliques'
+      path: '/cliques'
+      fullPath: '/admin/cliques'
+      preLoaderRoute: typeof AdminCliquesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/comentarios': {
@@ -1018,6 +1037,7 @@ interface AdminRouteChildren {
   AdminCarrosselRoute: typeof AdminCarrosselRoute
   AdminCategoriasRoute: typeof AdminCategoriasRoute
   AdminClientesRoute: typeof AdminClientesRoute
+  AdminCliquesRoute: typeof AdminCliquesRoute
   AdminComentariosRoute: typeof AdminComentariosRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminPedidosRoute: typeof AdminPedidosRoute
@@ -1032,6 +1052,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCarrosselRoute: AdminCarrosselRoute,
   AdminCategoriasRoute: AdminCategoriasRoute,
   AdminClientesRoute: AdminClientesRoute,
+  AdminCliquesRoute: AdminCliquesRoute,
   AdminComentariosRoute: AdminComentariosRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminPedidosRoute: AdminPedidosRoute,

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { GA_MEASUREMENT_ID, trackEvent, trackPageView } from "@/lib/analytics";
+import { avisarCliqueWhatsapp, ehLinkWhatsapp, localDoBotao } from "@/lib/clique-whatsapp";
 
 /**
  * Mede as trocas de página (o site é SPA) e os cliques de contato.
@@ -53,6 +54,23 @@ export function AnalyticsTracker() {
     };
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });
+  }, []);
+
+  // Contador próprio de cliques no WhatsApp (tela /admin/cliques). Independe do
+  // Google Analytics e do aviso de cookies: não grava nada no aparelho.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.type === "auxclick" && e.button !== 1) return; // só o botão do meio
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || !ehLinkWhatsapp(a.href)) return;
+      avisarCliqueWhatsapp(a.href, localDoBotao(a));
+    };
+    document.addEventListener("click", onClick, { capture: true });
+    document.addEventListener("auxclick", onClick, { capture: true });
+    return () => {
+      document.removeEventListener("click", onClick, { capture: true });
+      document.removeEventListener("auxclick", onClick, { capture: true });
+    };
   }, []);
 
   return null;

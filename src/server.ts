@@ -163,6 +163,12 @@ async function atender(request: Request, env: unknown, ctx: unknown): Promise<Re
         }
       }
 
+      // Contador de cliques no WhatsApp (ver src/lib/cliques.ts)
+      if (pathname === "/api/clique-whatsapp" && request.method === "POST") {
+        const { registrarCliqueWhatsapp } = await import("./lib/cliques");
+        return registrarCliqueWhatsapp(request);
+      }
+
       if (pathname.startsWith("/api/auth")) {
         const { auth } = await import("./lib/auth");
         return auth.handler(request);
