@@ -257,3 +257,10 @@ html .prose {
   --tw-prose-td-borders: var(--border);
 }
 
+
+/* Faixa de carregamento entre páginas (barra-carregando.tsx) */
+.barra-carregando { position: fixed; inset: 0 0 auto; z-index: 9999; height: 3px; pointer-events: none; }
+.barra-carregando i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2c7448, #e0a83a); box-shadow: 0 0 8px rgba(44, 116, 72, 0.5); animation: barra-indo 2.5s cubic-bezier(0.1, 0.6, 0.3, 1) forwards; }
+.barra-carregando.fim i { width: 100%; animation: none; opacity: 0; transition: width 0.2s ease-out, opacity 0.3s ease 0.15s; }
+@keyframes barra-indo { 0% { width: 0; } 10% { width: 25%; } 100% { width: 90%; } }
+@media (prefers-reduced-motion: reduce) { .barra-carregando i { animation-duration: 0.01s; width: 90%; } }

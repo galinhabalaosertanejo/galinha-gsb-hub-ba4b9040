@@ -10,7 +10,11 @@ export const getRouter = () => {
     context: { queryClient },
     scrollRestoration: true,
     scrollRestorationBehavior: "instant",
-    defaultPreloadStaleTime: 0,
+    // Busca os dados da próxima página quando o mouse passa no link ou o dedo
+    // encosta nele; no clique, quase sempre já chegaram.
+    defaultPreload: "intent",
+    defaultPreloadDelay: 50,
+    defaultPreloadStaleTime: 30_000,
   });
 
   return router;

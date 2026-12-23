@@ -49,9 +49,11 @@ export function ArtigosEmDestaque({ principal, recentes }: { principal: Cartao; 
   return (
     <div
       className="ia-grade"
-      onMouseEnter={() => setEmCima(true)}
-      onMouseLeave={() => setEmCima(false)}
-      onFocus={() => setEmCima(true)}
+      // Só mouse: no toque, mudar a tela no "passar por cima" faz o iPhone
+      // engolir o primeiro toque, e era preciso tocar duas vezes no artigo.
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") setEmCima(true); }}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse") setEmCima(false); }}
+      onFocus={(e) => { if (e.target.matches(":focus-visible")) setEmCima(true); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setEmCima(false); }}
     >
       <div className="ia-roda">

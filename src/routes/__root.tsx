@@ -12,6 +12,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { BarraCarregando } from "@/components/site/barra-carregando";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { AdsenseScript } from "@/components/site/ad-slot";
@@ -207,6 +208,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AdsenseScript />
       <AnalyticsTracker />
+      <BarraCarregando />
       <Outlet />
       <Toaster />
     </QueryClientProvider>
