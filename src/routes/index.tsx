@@ -19,7 +19,7 @@ import { ARTIGO_PRINCIPAL, cartoesDoBlog, diaEMes } from "@/lib/criatorio-blog";
 const TITULO = "Galinha GSB | Sertaneja Balão: Guia da Raça e Plantel do GSB BH Criatório";
 const DESCRICAO =
   "Portal Galinha GSB, especializado na Galinha Sertaneja Balão. Notícias, conteúdos sobre criação e manejo, ovos férteis, pintinhos, galinhas e reprodutores GSB.";
-const IMAGEM = `${SITE_URL}/criatorio/visao-geral.jpg`;
+const IMAGEM = `${SITE_URL}/compartilhar/galinha-gsb-logo.jpg`;
 
 export const Route = createFileRoute("/")({
   loader: async () => {
@@ -37,6 +37,9 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Galinha GSB, a Sertaneja Balão | GSB BH Criatório" },
       { property: "og:description", content: DESCRICAO },
       { property: "og:image", content: IMAGEM },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Logo Galinha GSB" },
       { name: "twitter:title", content: TITULO },
       { name: "twitter:description", content: DESCRICAO },
       { name: "twitter:image", content: IMAGEM },

@@ -21,7 +21,7 @@ type CatalogSearch = { q?: string; cat?: string };
 const TITULO = "Loja do GSB BH Criatório | Ovos férteis, pintinhos e reprodutores";
 const DESCRICAO =
   "Ovos férteis, pintinhos, galinhas e galos GSB do plantel do GSB BH Criatório, em Esmeraldas, MG, com reserva pelo WhatsApp.";
-const IMAGEM = "https://galinhagsb.com.br/criatorio/visao-geral.jpg";
+const IMAGEM = "https://galinhagsb.com.br/compartilhar/galinha-gsb-logo.jpg";
 
 export const Route = createFileRoute("/catalogo/")({
   validateSearch: (search: Record<string, unknown>): CatalogSearch => ({
@@ -37,6 +37,10 @@ export const Route = createFileRoute("/catalogo/")({
         { property: "og:title", content: TITULO },
         { property: "og:description", content: DESCRICAO },
         { property: "og:image", content: IMAGEM },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: "Logo Galinha GSB" },
+        { name: "twitter:image", content: IMAGEM },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: TITULO },
